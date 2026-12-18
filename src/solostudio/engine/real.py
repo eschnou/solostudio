@@ -6,6 +6,8 @@ loading any model, and estimates wall time from the calibration constants.
 
 from __future__ import annotations
 
+import asyncio
+import logging
 import os
 import shutil
 from pathlib import Path
@@ -59,6 +61,8 @@ def _quant(model: str) -> str:
     return _short(model)
 
 
+log = logging.getLogger(__name__)
+
 class RealEngine:
     name = "real"
 
@@ -66,13 +70,24 @@ class RealEngine:
         self.settings = settings
 
     async def _make_room(self, need_gb: float, what: str) -> None:
-        """The language model and a render do not fit in memory together: stop the
-        model (when the app runs it), then check that the render fits."""
-        try:
-            await llmhost.sleep(self.settings)
-        except llmhost.LLMHostError as e:
-            raise EngineError(str(e)) from e
-        await memory.ensure_room(need_gb, what, self.settings.memory_guard)
+        """Check that the render fits in memory. The language model is stopped (when
+        the app runs it) only if the render does not fit beside it. On a 48 GB Mac a
+        clip never does, and a still only when it is small and other apps leave room."""
+        s = self.settings
+        if llmhost.swaps(s):
+            if await llmhost.reachable(s):
+                available = await asyncio.to_thread(memory.available_gb)
+                if memory.fits_beside_llm(available, need_gb):
+                    log.info("%s fits beside the language model (%.0f GB free, needs %.0f): keeping it loaded",
+                             what, available, need_gb)
+                    return
+                log.info("%s does not fit beside the language model (%s GB free, needs %.0f)",
+                         what, "?" if available is None else f"{available:.0f}", need_gb)
+            try:
+                await llmhost.sleep(s)  # also waits for a server that is still loading
+            except llmhost.LLMHostError as e:
+                raise EngineError(str(e)) from e
+        await memory.ensure_room(need_gb, what, s.memory_guard)
 
     async def still(self, req: StillRequest, output: Path, progress: Progress) -> StillResult:
         await self._make_room(memory.still_need_gb(req), "this still")

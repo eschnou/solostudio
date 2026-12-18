@@ -106,11 +106,14 @@ generated stills, clips, music and exports.
 
 ## Memory
 
-The language model holds about 27 GB that macOS cannot page out, and a video
-render needs 15 to 25 GB. On a Mac with less than 60 GB they do not fit
-together, so the app swaps them:
+The language model holds about 27 GB that macOS cannot page out. A video
+render needs 15 to 25 GB and a still 8 to 20 GB, depending on its size and its
+reference pictures. On a Mac with less than 60 GB they rarely fit together, so
+the app swaps them:
 
-- Before a render it stops the language model (about a second).
+- Before a render that does not fit beside the language model, it stops the
+  model (a few seconds). A small still with few references can fit, and then
+  the model stays loaded; a clip never does on 48 GB.
 - When you next write to the assistant it starts it again (about 30 s). If a
   render is running, the assistant waits for it to finish first.
 - A render that would not fit in free memory does not start: the job fails

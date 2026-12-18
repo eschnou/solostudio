@@ -27,11 +27,11 @@ updating every consumer (including `web/src/api/types.ts`).
    each shot has: final clip > draft clip > still (slow push-in) > a text card.
    Fidelity rises as things render; the edit never waits for the render.
 5. **One GPU, one tenant.** Generation jobs run one at a time, and on a Mac
-   with less than 60 GB the language model is not in memory while they run: it
+   with less than 60 GB the language model is not in memory while most of them run: it
    holds about 27 GB that macOS cannot page out, and a clip render next to it
    pushed 10 GB of other apps into swap within seconds (this has ended in a
    kernel panic). The app therefore runs the model server itself (`llmhost.py`):
-   it stops it before a render (about 1 s) and starts it again when the
+   it stops it before a render that does not fit beside it and starts it again when the
    assistant is next needed (about 30 s). Measured on the target machine
    (M5 Pro, 48 GB) with the model stopped: draft clip 7 s @ 576×320 ≈ 38 s,
    final clip 5 s @ 768×448 q8 ≈ 110 s (18 GB peak).
@@ -47,18 +47,25 @@ updating every consumer (including `web/src/api/types.ts`).
 | Images | CLI | `mflux-generate-flux3` / `mflux-generate-flux3-edit` |
 | Video | CLI | `uv run --project <video.repo> ltx-2-mlx generate …` |
 
-**Memory is the scarce thing.** Three rules keep the Mac out of swap:
+**Memory is the scarce thing.** Four rules keep the Mac out of swap:
 
 - `llm.managed` (real engine only): the app starts the model server itself with
   `llm.start_command` when the assistant is needed. With `llm.release_for_renders`
   (automatic under 60 GB) it also stops it with `llm.stop_command`: a render
-  stops it first; a chat turn holds the queue, lets the render in progress
+  that does not fit beside the loaded model (its estimate plus 2 GB) stops it
+  first, which on 48 GB means every clip and most stills; a chat turn holds the queue, lets the render in progress
   finish, starts the server and tells the chat what it is waiting for (`status`
   events). While stopped, the assistant's health is `ok` with `asleep: true`.
   With `managed: false` you run the server yourself.
 - Before a render starts, the memory that can be had without swapping is
   compared with an estimate of what the render needs (`engine/memory.py`); a
   render that does not fit fails with an explanation instead of starting.
+  Measured footprints of the image tool: 8.2 GB at 768×432, 13.0 GB at
+  1280×720, 11.0 GB at 768×432 with two 512×512 references.
+- Only one model server is ever started: a launch is recorded in
+  `~/.solostudio/llm-server.pid`, and while that server is loading, any process
+  of the app waits for it instead of starting another (two copies of the model
+  do not fit in memory).
 - A music service that the app started is shut down after each song
   (`music.keep_loaded: false`); one that was already running is left alone.
 

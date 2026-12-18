@@ -399,3 +399,90 @@ async def test_doctor_lists_every_requirement_with_a_fix(tmp_path: Path) -> None
     assert not ok and "no-ltx-here" in detail and "git clone https://github.com/dgrauet/ltx-2-mlx" in fix
     ok, detail, fix = rows["Assistant (language model)"]
     assert not ok and "mtplx" in fix  # mock engine: the app does not start it itself
+
+
+async def test_language_model_is_stopped_only_when_the_render_does_not_fit_beside_it(monkeypatch) -> None:
+    from solostudio import llmhost
+    from solostudio.engine import memory
+    from solostudio.engine.real import RealEngine
+
+    assert memory.fits_beside_llm(11.0, 9.0) and not memory.fits_beside_llm(10.0, 9.0)  # 2 GB kept free
+    assert not memory.fits_beside_llm(None, 1.0)
+
+    slept: list[str] = []
+
+    async def reachable(_s) -> bool:
+        return not slept
+
+    async def sleep(_s) -> bool:
+        if slept:  # like the real one: nothing to stop when it is not running
+            return False
+        slept.append("sleep")
+        return True
+
+    monkeypatch.setattr(llmhost, "physical_gb", lambda: 48.0)
+    monkeypatch.setattr(llmhost, "reachable", reachable)
+    monkeypatch.setattr(llmhost, "sleep", sleep)
+    free = {"gb": 11.0}  # with the model loaded; stopping it frees 28 GB
+    monkeypatch.setattr(memory, "available_gb", lambda: free["gb"] + (28.0 if slept else 0.0))
+    engine = RealEngine(Settings())
+
+    await engine._make_room(6.2, "this still")  # fits beside the model: it stays
+    assert slept == []
+    await engine._make_room(18.0, "this clip")  # does not: the model goes, then it fits
+    assert slept == ["sleep"]
+    await engine._make_room(18.0, "this clip")  # already stopped: nothing to stop
+    assert slept == ["sleep"]
+
+
+async def test_a_second_model_server_is_never_started_while_one_is_loading(monkeypatch, tmp_path: Path) -> None:
+    import os
+
+    from solostudio import llmhost
+
+    monkeypatch.setattr(llmhost, "PID_PATH", tmp_path / "llm-server.pid")
+    monkeypatch.setattr(llmhost, "LOG_PATH", tmp_path / "llm-server.log")
+    s = Settings()
+    s.llm.start_command = ["true"]
+    s.llm.start_timeout_s = 240
+    assert not llmhost.starting(s)  # nothing was launched
+    llmhost._mark_starting(os.getpid())  # another process of the app launched one a moment ago
+    assert llmhost.starting(s)
+
+    launched: list[list[str]] = []
+    monkeypatch.setattr(llmhost.subprocess, "Popen", lambda cmd, **_kw: launched.append(cmd))
+    answers = iter([False, False, False, True])  # it comes up while we wait
+
+    async def reachable(_s, _timeout: float = 1.5) -> bool:
+        return next(answers, True)
+
+    async def no_wait(_seconds: float) -> None:
+        return None
+
+    monkeypatch.setattr(llmhost, "reachable", reachable)
+    monkeypatch.setattr(llmhost.asyncio, "sleep", no_wait)
+    assert await llmhost.wake(s) is True
+    assert launched == []  # waited for the one that was loading
+
+    (tmp_path / "llm-server.pid").write_text("999999 0")  # an old launch whose process is gone
+    assert not llmhost.starting(s)
+
+
+def test_still_memory_estimate_matches_what_was_measured(tmp_path: Path) -> None:
+    from PIL import Image
+
+    from solostudio.engine import memory
+
+    def req(w: int, h: int, refs: list[Path]) -> StillRequest:
+        return StillRequest(prompt="x", width=w, height=h, seed=1, model="m",
+                            ref_ids=[p.stem for p in refs], ref_paths=refs)
+
+    refs = []
+    for name in ("a", "b"):
+        Image.new("RGB", (512, 512)).save(tmp_path / f"{name}.png")
+        refs.append(tmp_path / f"{name}.png")
+    assert memory.still_need_gb(req(768, 432, [])) == pytest.approx(8.2, abs=0.4)
+    assert memory.still_need_gb(req(1280, 720, [])) == pytest.approx(13.0, abs=0.4)
+    assert memory.still_need_gb(req(768, 432, refs)) == pytest.approx(11.0, abs=0.4)
+    # A reference that cannot be read counts as a full-size one, never as nothing.
+    assert memory.still_need_gb(req(768, 432, [tmp_path / "gone.png"])) > memory.still_need_gb(req(768, 432, []))

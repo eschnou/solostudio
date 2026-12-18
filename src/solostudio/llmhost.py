@@ -28,6 +28,7 @@ from .config import Settings
 log = logging.getLogger("solostudio.llmhost")
 
 LOG_PATH = Path("~/.solostudio/logs/llm-server.log").expanduser()
+PID_PATH = Path("~/.solostudio/llm-server.pid").expanduser()  # "<pid> <start time>" of the last launch
 STOP_TIMEOUT_S = 40.0
 ROOMY_GB = 60.0  # with this much memory the language model can stay loaded next to a render
 
@@ -61,6 +62,34 @@ def swaps(settings: Settings) -> bool:
     return 0 < physical_gb() < ROOMY_GB  # auto: only where the two models do not fit together
 
 
+def _mark_starting(pid: int) -> None:
+    try:
+        PID_PATH.parent.mkdir(parents=True, exist_ok=True)
+        PID_PATH.write_text(f"{pid} {time.time():.0f}")
+    except OSError:
+        log.warning("could not write %s", PID_PATH)
+
+
+def starting(settings: Settings) -> bool:
+    """A model server launched by SoloStudio (this process or another one) is still
+    loading. Two copies of the model do not fit in memory, so nothing may start a
+    second one, and a render must wait for this one before it can stop it."""
+    try:
+        pid_s, at_s = PID_PATH.read_text().split()
+        pid, at = int(pid_s), float(at_s)
+    except (OSError, ValueError):
+        return False
+    if time.time() - at > settings.llm.start_timeout_s:
+        return False
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True  # it exists but is not ours to signal
+    return True
+
+
 def can_start(settings: Settings) -> bool:
     cmd = settings.llm.start_command
     return bool(cmd) and shutil.which(cmd[0]) is not None
@@ -85,6 +114,8 @@ async def sleep(settings: Settings) -> bool:
     if not swaps(settings):
         return False
     async with _lock:
+        while not await reachable(settings) and starting(settings):
+            await asyncio.sleep(1.0)  # it is loading: it can only be stopped once it answers
         if not await reachable(settings):
             return False
         cmd = list(settings.llm.stop_command)
@@ -131,16 +162,23 @@ async def wake(settings: Settings, on_status: Callable[[str], Awaitable[None]] |
         if on_status:
             await on_status("Waking the assistant")
         LOG_PATH.parent.mkdir(parents=True, exist_ok=True)
-        log.info("starting the language model: %s", " ".join(cmd))
         started = time.monotonic()
-        with LOG_PATH.open("ab") as out:
-            # Its own session: the model server outlives a restart of the app.
-            proc = subprocess.Popen(  # noqa: ASYNC220 - returns at once; the wait below is async
-                cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
-            )
+        proc = None
+        if starting(settings):
+            log.info("the language model is already starting: waiting for it")
+        else:
+            log.info("starting the language model: %s", " ".join(cmd))
+            with LOG_PATH.open("ab") as out:
+                # Its own session: the model server outlives a restart of the app.
+                proc = subprocess.Popen(  # noqa: ASYNC220 - returns at once; the wait below is async
+                    cmd, stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, start_new_session=True
+                )
+            _mark_starting(proc.pid)
         while not await reachable(settings, 1.0):
-            if proc.poll() is not None:
+            if proc is not None and proc.poll() is not None:
                 raise LLMHostError(f"The language model failed to start: {_log_tail()}")
+            if proc is None and not starting(settings):
+                raise LLMHostError(f"The language model stopped while it was starting: {_log_tail()}")
             if time.monotonic() - started > settings.llm.start_timeout_s:
                 raise LLMHostError(
                     f"The language model did not answer within {settings.llm.start_timeout_s:.0f} s. See {LOG_PATH}."

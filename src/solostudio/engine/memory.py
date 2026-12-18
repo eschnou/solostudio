@@ -4,8 +4,10 @@ Rendering into memory that is not there makes macOS compress and swap everything
 else; past that the machine freezes (this has ended in a kernel panic). So before
 a render starts, the memory that can be had without swapping is compared with a
 rough estimate of what the render needs, and the job fails with an explanation
-when it would not fit. With `llm.managed` the language model has been stopped
-first (see `llmhost`), which is what makes room on a 48 GB Mac.
+when it would not fit. A render that does not fit beside the loaded language
+model has had the model stopped first (see `llmhost` and `RealEngine._make_room`),
+which is what makes room for video on a 48 GB Mac. Only a small still fits beside
+it there: a still needs 8 to 20 GB depending on its size and its references.
 """
 
 from __future__ import annotations
@@ -44,9 +46,30 @@ def available_gb() -> float | None:
     return parse_available_gb(out)
 
 
+STILL_REFS_COUNTED = 4  # the image tool uses at most this many references
+REF_FALLBACK_MP = 0.59  # a 768×768 reference, when a file cannot be read
+
+
+def _megapixels(path) -> float:
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:  # reads the header only
+            return im.width * im.height / 1e6
+    except Exception:  # noqa: BLE001 - any unreadable file counts as a full-size reference
+        return REF_FALLBACK_MP
+
+
 def still_need_gb(req: StillRequest) -> float:
-    """Measured: about 6 GB for 1280×720 with references, less for small stills."""
-    return 3.0 + 3.5 * req.width * req.height / 1e6
+    """Peak memory of the image tool (FLUX-3 Klein q8), measured as the process
+    footprint: 8.2 GB at 768×432, 13.0 GB at 1280×720, and 11.0 GB at 768×432 with
+    two 512×512 references. It grows with the pixels painted and the pixels read."""
+    paths = list(req.ref_paths)[:STILL_REFS_COUNTED]
+    if paths:
+        ref_mp = sum(_megapixels(p) for p in paths)
+    else:
+        ref_mp = REF_FALLBACK_MP * min(len(req.ref_ids), STILL_REFS_COUNTED)
+    return 5.5 + 8.1 * req.width * req.height / 1e6 + 5.3 * ref_mp
 
 
 def clip_need_gb(req: ClipRequest) -> float:
@@ -55,6 +78,14 @@ def clip_need_gb(req: ClipRequest) -> float:
 
 
 MUSIC_NEED_GB = 5.0
+# Kept free on top of a render that runs beside the loaded language model: the
+# estimates are rough, and the model needs working memory when it next answers.
+BESIDE_LLM_MARGIN_GB = 2.0
+
+
+def fits_beside_llm(available: float | None, need: float) -> bool:
+    """Whether a render can run with the language model still loaded."""
+    return available is not None and available >= need + BESIDE_LLM_MARGIN_GB
 
 
 def refusal(available: float | None, need: float, what: str) -> str | None:
