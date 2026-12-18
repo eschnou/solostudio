@@ -1,7 +1,7 @@
 import clsx from "clsx";
-import { ChevronDown, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Sparkles, Trash2, X } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Copy, Maximize2, MoreHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "@/api/client";
+import { api, fileUrl } from "@/api/client";
 import type { OpArgs, Shot } from "@/api/types";
 import { aspectRatio, seconds } from "@/lib/format";
 import { num, slotAsset, str } from "@/lib/media";
@@ -14,6 +14,7 @@ import { toast } from "@/state/toasts";
 import { useUi } from "@/state/ui";
 import { Button, DraftInput, DraftTextArea, EmptyState, IconButton, Menu, Segmented, Slider } from "@/ui";
 import { ClipRow } from "./ClipRow";
+import { Lightbox, type LightboxItem } from "./Lightbox";
 import { ShotThumb } from "./ShotThumb";
 import { SlotBadge, framesFor, slotAction } from "./slot";
 import { Takes } from "./Takes";
@@ -49,11 +50,25 @@ function StillBlock({ shot, index }: { shot: Shot; index: number }) {
   const job = useSlotJob(projectId, "still", shot.id);
   const [pending, setPending] = useState(false);
   const [details, setDetails] = useState(false);
+  const [enlarged, setEnlarged] = useState(false);
   if (!view) return null;
   const slot = view.status.shots[shot.id]?.still;
   const state = slot?.state ?? "missing";
   const asset = slotAsset(view, slot);
   const takes = takesOf(view, "still", shot.id);
+  // Oldest first, like the takes strip, so "Take 2" is the same picture in both.
+  const pictures: LightboxItem[] = (takes.length ? [...takes].sort((a, b) => a.created_at - b.created_at) : asset ? [asset] : []).map((t, i) => ({
+    id: t.id,
+    url: fileUrl(view.film.id, t.file),
+    label: `Take ${i + 1}`,
+    detail: [num(t.params, "width") && `${num(t.params, "width")}×${num(t.params, "height")}`, num(t.params, "seed") != null && `seed ${num(t.params, "seed")}`]
+      .filter(Boolean)
+      .join(" · "),
+  }));
+  const selectTake = (assetId: string) => {
+    const t = takes.find((x) => x.id === assetId);
+    if (t) void op("select_take", { id: shot.id, slot: "still", asset_id: t.id, seed: num(t.params, "seed") ?? undefined }).catch(() => {});
+  };
 
   const render = async () => {
     setPending(true);
@@ -84,13 +99,26 @@ function StillBlock({ shot, index }: { shot: Shot; index: number }) {
         </div>
       }
     >
-      <ShotThumb
-        shotId={shot.id}
-        index={index}
-        pips={false}
-        className="insp-still__pic"
-        style={{ width: `min(100%, calc(46vh * ${aspectRatio(view.film.brief.aspect)}))` }}
-      />
+      <div className="insp-still__frame" style={{ width: `min(100%, calc(46vh * ${aspectRatio(view.film.brief.aspect)}))` }}>
+        <ShotThumb shotId={shot.id} index={index} pips={false} className="insp-still__pic" />
+        {asset && !job && (
+          <button type="button" className="insp-still__zoom" aria-label="Enlarge the still" title="Enlarge" onClick={() => setEnlarged(true)}>
+            <span className="insp-still__zoom-hint">
+              <Maximize2 />
+            </span>
+          </button>
+        )}
+      </div>
+      {enlarged && (
+        <Lightbox
+          title={`Shot ${index + 1}${shot.title ? ` “${shot.title}”` : ""}`}
+          items={pictures}
+          startId={asset?.id ?? null}
+          selectedId={slot?.asset_id ?? null}
+          onUse={selectTake}
+          onClose={() => setEnlarged(false)}
+        />
+      )}
       {takes.length > 1 && (
         <Takes
           takes={takes}
