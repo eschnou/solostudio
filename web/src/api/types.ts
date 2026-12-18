@@ -3,6 +3,8 @@
 export type Aspect = "16:9" | "9:16" | "1:1" | "4:5" | "21:9";
 export type Quality = "draft" | "final";
 export type Transition = "cut" | "fade";
+/** Where a shot's still sits in its clip. */
+export type StillAt = "start" | "middle" | "end";
 export type CastKind = "character" | "location" | "prop";
 export type TitleKind = "title" | "subtitle" | "lower_third" | "caption" | "credits";
 export type TitlePosition = "center" | "top" | "bottom" | "lower_left";
@@ -47,6 +49,7 @@ export interface Shot {
   duration_s: number;
   cast: string[];
   transition: Transition;
+  still_at: StillAt;
   notes: string;
   seed: number;
   motion_seed: number;
@@ -283,12 +286,12 @@ export interface OpArgs {
   reroll_cast_ref: { id: string };
   set_logline: { logline: string };
   add_shot: Partial<
-    Pick<Shot, "title" | "description" | "keyframe_prompt" | "motion_prompt" | "sound" | "duration_s" | "cast" | "transition">
+    Pick<Shot, "title" | "description" | "keyframe_prompt" | "motion_prompt" | "sound" | "duration_s" | "cast" | "transition" | "still_at">
   > & { after?: string | null };
   update_shot: { id: string } & Partial<
     Pick<
       Shot,
-      "title" | "description" | "keyframe_prompt" | "motion_prompt" | "sound" | "duration_s" | "cast" | "transition" | "notes"
+      "title" | "description" | "keyframe_prompt" | "motion_prompt" | "sound" | "duration_s" | "cast" | "transition" | "still_at" | "notes"
     >
   >;
   remove_shot: { id: string };

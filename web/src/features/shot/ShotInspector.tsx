@@ -2,7 +2,7 @@ import clsx from "clsx";
 import { ChevronDown, ChevronLeft, ChevronRight, Copy, Maximize2, MoreHorizontal, Sparkles, Trash2, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, fileUrl } from "@/api/client";
-import type { OpArgs, Shot } from "@/api/types";
+import type { OpArgs, Shot, StillAt } from "@/api/types";
 import { aspectRatio, seconds } from "@/lib/format";
 import { num, slotAsset, str } from "@/lib/media";
 import { useChat } from "@/state/chat";
@@ -40,6 +40,31 @@ function Section({ title, aside, children, className }: { title?: string; aside?
     </section>
   );
 }
+
+/** Where the still sits in the clip, and what the motion prompt has to tell in each case. */
+const STILL_AT: { value: StillAt; label: string; title: string; hint: string; placeholder: string }[] = [
+  {
+    value: "start",
+    label: "First frame",
+    title: "The clip starts on the still and the action leads away from it",
+    hint: "what happens next, beat by beat (the camera is locked)",
+    placeholder: "She crosses to the window, wipes the glass with her sleeve, then leans in to look out. The curtain lifts in the draught.",
+  },
+  {
+    value: "middle",
+    label: "Midpoint",
+    title: "The clip passes through the still halfway: for something that crosses the frame",
+    hint: "what leads up to the still, then what follows it (the camera is locked)",
+    placeholder: "The street is empty. A cyclist rides in from the left, passes the fountain at the centre of the frame, and rides out to the right.",
+  },
+  {
+    value: "end",
+    label: "Last frame",
+    title: "The clip ends on the still: for entrances, arrivals and reveals",
+    hint: "what is on screen first, then how it gets to the still (the camera is locked)",
+    placeholder: "The bridge is empty, mist drifting over the planks. The three run in from the far end, slow as they reach the middle, and stop side by side.",
+  },
+];
 
 function StillBlock({ shot, index }: { shot: Shot; index: number }) {
   const view = useProject((s) => s.view);
@@ -227,6 +252,7 @@ export function ShotInspector({ shotId, onClose }: { shotId: string; onClose?: (
     void useChat.getState().send(text, { stage: route.name === "project" ? route.stage : undefined, shot_id: shot.id });
   };
 
+  const stillAt = STILL_AT.find((o) => o.value === (shot.still_at ?? "start")) ?? STILL_AT[0];
   return (
     <div className="insp">
       <header className="insp-head">
@@ -317,16 +343,22 @@ export function ShotInspector({ shotId, onClose }: { shotId: string; onClose?: (
               onCommit={(keyframe_prompt) => update({ keyframe_prompt })}
             />
           </label>
+          <div className="insp-still-at">
+            <span className="insp-prose__label" title="Where the still sits in the clip. Changing it makes the clips out of date, not the still.">
+              In the clip, the still is the
+            </span>
+            <Segmented<StillAt>
+              block
+              value={shot.still_at ?? "start"}
+              options={STILL_AT.map((o) => ({ value: o.value, label: o.label, title: o.title }))}
+              onChange={(still_at) => update({ still_at })}
+            />
+          </div>
           <label className="insp-prose">
             <span className="insp-prose__label">
-              Motion prompt <span className="insp-prose__hint">what happens next, beat by beat (the camera is locked)</span>
+              Motion prompt <span className="insp-prose__hint">{stillAt.hint}</span>
             </span>
-            <DraftTextArea
-              value={shot.motion_prompt}
-              minRows={2}
-              placeholder="She crosses to the window, wipes the glass with her sleeve, then leans in to look out. The curtain lifts in the draught."
-              onCommit={(motion_prompt) => update({ motion_prompt })}
-            />
+            <DraftTextArea value={shot.motion_prompt} minRows={2} placeholder={stillAt.placeholder} onCommit={(motion_prompt) => update({ motion_prompt })} />
           </label>
           <label className="insp-prose">
             <span className="insp-prose__label">

@@ -228,6 +228,14 @@ def test_ltx_command_draft_and_final(tmp_path: Path) -> None:
     assert draft[draft.index("--frame-rate") + 1] == "24"
     assert "--low-ram" in draft and "--no-audio" not in draft
     assert "--nag" not in draft
+    # The still can also be the last frame or the midpoint of the clip.
+    for where, frame in (("end", "last"), ("middle", "48"), ("start", "0")):
+        cmd = ltx.build_command(v, clip_req(tmp_path, v.draft_model, still_at=where), tmp_path / "o.mp4")
+        i = cmd.index("--image")
+        assert cmd[i + 1 : i + 4] == [str(tmp_path / "still.png"), frame, "1.0"], where
+    # ... and a clip made before that option existed is still the same clip.
+    assert "still_at" not in clip_req(tmp_path, v.draft_model).hash_fields()
+    assert clip_req(tmp_path, v.draft_model, still_at="end").input_hash != clip_req(tmp_path, v.draft_model).input_hash
     held = ltx.build_command(v, clip_req(tmp_path, v.final_model, negative_prompt="camera movement"), tmp_path / "o.mp4")
     i = held.index("--nag")
     assert held[i : i + 3] == ["--nag", "--negative-prompt", "camera movement"]

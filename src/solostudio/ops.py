@@ -28,6 +28,7 @@ from .models import (
     CastMember,
     Film,
     Shot,
+    StillAt,
     Title,
     TitleFont,
     TitleKind,
@@ -348,18 +349,25 @@ class ShotDraft(_Args):
     title: str = Field(description="2-4 word handle for the shot")
     description: str = Field("", description="The story beat in one plain sentence")
     keyframe_prompt: str = Field(
-        description="Full scene caption for the opening still, 70-120 words, in this order: framing (shot size, "
-        "camera height, subject placement), subject and the first moment of its action, the background seen from "
-        "this camera position, the light. No style words (the look adds them), no camera motion."
+        description="Full scene caption for the shot's still, 70-120 words, in this order: framing (shot size, "
+        "camera height, subject placement), subject and the first moment of its action (its last moment when "
+        "still_at is end), the background seen from this camera position, the light. No style words (the look "
+        "adds them), no camera motion."
     )
     motion_prompt: str = Field(
-        description="What happens next, 40-90 words: one action told as beats in order, concrete physical verbs, "
-        "plus what the surroundings do. Nothing about appearance or setting. No camera moves: the camera is locked."
+        description="What happens, 40-90 words: one action told as beats in order, concrete physical verbs, "
+        "plus what the surroundings do. Nothing about appearance or setting. No camera moves: the camera is locked. "
+        "With still_at start it continues from the still; with end it leads up to the still."
     )
     sound: str = Field("", description="Diegetic sound: an ambient bed plus effects tied to the action. No music.")
     duration_s: float = Field(4.0, ge=1.0, le=10.0, description="Seconds. Most shots 4-6, never under 3.")
     cast: list[str] = Field(default_factory=list, description="Cast ids (or names) visible in this shot")
     transition: Transition = "cut"
+    still_at: StillAt = Field(
+        "start",
+        description="Where the still sits in the clip. start: its first frame (the usual case). end: its last "
+        "frame, for entrances, arrivals and reveals. middle: its midpoint, for something that passes through.",
+    )
 
 
 class WriteStoryboard(_Args):
@@ -432,13 +440,14 @@ class UpdateShot(_Args):
     duration_s: float | None = Field(None, ge=1.0, le=10.0)
     cast: list[str] | None = None
     transition: Transition | None = None
+    still_at: StillAt | None = Field(None, description="start, middle or end: where the still sits in the clip")
     notes: str | None = None
 
 
 @op(
     "update_shot",
     "Change fields of one shot. Only pass fields that change. Changing keyframe_prompt makes the still stale; "
-    "changing motion_prompt, sound or duration makes the clips stale.",
+    "changing motion_prompt, sound, duration or still_at makes the clips stale.",
 )
 def update_shot(film: Film, a: UpdateShot) -> OpResult:
     shot = _need_shot(film, a.id)

@@ -102,3 +102,23 @@ def test_a_subject_written_from_behind_is_not_described_by_its_front():
     assert "the lamp is a brass oil lamp" in p  # others keep theirs
     assert recipes.seen_from_behind("Mara waits. The lamp is seen from behind.", "Mara") is False
     assert recipes.seen_from_behind("The robot wades out, facing away from us.", "the robot") is True
+
+
+def test_the_still_can_be_the_first_frame_the_midpoint_or_the_last_frame():
+    from solostudio import ops
+
+    f = film()
+    shot = f.storyboard.shots[0]
+    shot.still = "st_1"
+
+    def stills(aid):
+        return (Asset(id=aid, kind="still", owner="s1", input_hash="h", file="stills/st_1.png"), Path("/p/st_1.png"))
+
+    first = recipes.clip_request(f, shot, "draft", Settings(), stills)
+    assert first.still_at == "start"
+    f = ops.apply_op(f, "update_shot", {"id": "s1", "still_at": "end"}).film
+    last = recipes.clip_request(f, f.storyboard.shots[0], "draft", Settings(), stills)
+    assert last.still_at == "end"
+    assert last.input_hash != first.input_hash  # moving the still makes the clip stale ...
+    assert last.prompt == first.prompt and last.still_id == first.still_id  # ... and changes nothing else
+    assert Film.model_validate({"id": "x", "title": "X", "storyboard": {"shots": [{"id": "s"}]}}).storyboard.shots[0].still_at == "start"

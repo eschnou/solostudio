@@ -89,7 +89,9 @@ the music service when it needs them.
    The assistant drafts the title, the look, the cast and a storyboard.
 2. **Story.** Read the storyboard. Edit any shot by hand or ask the assistant
    ("make shot 3 a close-up", "the ending should be quieter"). Each shot has a
-   caption for its opening still and a description of what happens next.
+   caption for its still and a description of the action. The still is normally
+   the clip's first frame; set it to the last frame for an entrance or a reveal
+   (the clip then ends on your picture), or to the midpoint.
 3. **Stills.** "Generate stills" on the Story page paints a reference picture for each character
    and prop, then one still per shot. Ask the assistant to "check the stills and
    fix what doesn't fit" before going further: a clip goes wrong when its still

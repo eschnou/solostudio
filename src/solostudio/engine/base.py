@@ -15,7 +15,7 @@ import hashlib
 import json
 from collections.abc import Awaitable, Callable
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from pydantic import BaseModel, Field
 
@@ -67,9 +67,14 @@ class ClipRequest(_Request):
     # What the clip must not show (e.g. camera movement). The distilled video model
     # has no classifier-free guidance, so this is applied with attention guidance.
     negative_prompt: str = ""
+    # Where the still sits in the clip: its first frame, its midpoint or its last frame.
+    still_at: Literal["start", "middle", "end"] = "start"
 
     def hash_fields(self) -> dict[str, Any]:
-        return self.model_dump(mode="json", exclude={"still_path"})
+        fields = self.model_dump(mode="json", exclude={"still_path"})
+        if self.still_at == "start":
+            del fields["still_at"]  # clips made before the option existed keep their hash
+        return fields
 
 
 class MusicRequest(_Request):

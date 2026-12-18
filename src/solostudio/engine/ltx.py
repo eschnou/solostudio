@@ -4,7 +4,8 @@ The distilled pipeline is two-stage: 8 ancestral steps at half resolution, a 2x
 latent upsample, then 3 refine steps at full resolution, then the VAE decode
 (+ audio + mux). Dimensions are snapped to multiples of 64, frames are 8k+1.
 
-The keyframe still is passed as ``--image PATH 0 1.0`` (pinned on frame 0). The
+The shot's still is passed as ``--image PATH FRAME 1.0``: frame 0 (pinned as the
+first frame), the midpoint or ``last`` (guides the model steers toward). The
 CLI itself fits the image to the clip with an aspect-preserving resize and a
 centre crop (``ltx_pipelines_mlx.utils.media_io.resize_and_center_crop``), so a
 768x448 still conditions a 576x320 draft without distortion and no pre-fit is
@@ -128,6 +129,15 @@ def recipe(settings: VideoSettings, req: ClipRequest) -> tuple[list[str], dict[s
     return FINAL_FLAGS, FINAL_ENV, FINAL_STAGE1_STEPS, FINAL_STAGE2_STEPS
 
 
+def still_frame(req: ClipRequest) -> str:
+    """The frame the still is anchored on, as the CLI's FRAME_IDX."""
+    if req.still_at == "end":
+        return "last"
+    if req.still_at == "middle":
+        return str((req.frames - 1) // 2)
+    return "0"
+
+
 def build_command(settings: VideoSettings, req: ClipRequest, output: Path) -> list[str]:
     flags, _, _, _ = recipe(settings, req)
     cmd = [
@@ -135,7 +145,7 @@ def build_command(settings: VideoSettings, req: ClipRequest, output: Path) -> li
         "ltx-2-mlx", "generate", "--distilled",
         "--model", req.model,
         "--prompt", req.prompt,
-        "--image", str(req.still_path), "0", "1.0",
+        "--image", str(req.still_path), still_frame(req), "1.0",
         "--width", str(req.width),
         "--height", str(req.height),
         "--frames", str(req.frames),

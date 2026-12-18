@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 Aspect = Literal["16:9", "9:16", "1:1", "4:5", "21:9"]
 Quality = Literal["draft", "final"]
 Transition = Literal["cut", "fade"]
+StillAt = Literal["start", "middle", "end"]
 CastKind = Literal["character", "location", "prop"]
 TitleKind = Literal["title", "subtitle", "lower_third", "caption", "credits"]
 TitlePosition = Literal["center", "top", "bottom", "lower_left"]
@@ -85,12 +86,15 @@ class Shot(_Model):
     id: str = Field(default_factory=lambda: new_id("s"))
     title: str = ""
     description: str = Field("", description="The story beat, in plain language")
-    keyframe_prompt: str = Field("", description="Prompt for the still that opens the shot")
+    keyframe_prompt: str = Field("", description="Prompt for the shot's still (see still_at)")
     motion_prompt: str = Field("", description="What moves and how the camera moves during the shot")
     sound: str = Field("", description="Diegetic sound cues (the video model generates audio)")
     duration_s: float = Field(4.0, ge=1.0, le=10.0)
     cast: list[str] = Field(default_factory=list, description="Ids of cast members visible in the shot")
     transition: Transition = Field("cut", description="Transition into this shot")
+    still_at: StillAt = Field(
+        "start", description="Where the still sits in the clip: its first frame, its midpoint or its last frame"
+    )
     notes: str = ""
     seed: int = Field(default_factory=new_seed, description="Seed of the still")
     motion_seed: int = Field(default_factory=new_seed, description="Seed of the clip")

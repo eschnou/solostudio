@@ -103,9 +103,10 @@ def keyframe_prompt(film: Film, shot: Shot, referenced: list[CastMember] | None 
 
 
 def motion_prompt(film: Film, shot: Shot) -> str:
-    """What happens next, for the video model: the action as the shot wrote it,
-    framed by a locked camera, then the sound. The still already shows the scene,
-    so nothing here describes it again."""
+    """The action, for the video model: as the shot wrote it, framed by a locked
+    camera, then the sound. The still already shows the scene, so nothing here
+    describes it again. Whether the action leads away from the still, through it or
+    up to it is `shot.still_at`, and the shot's motion is written accordingly."""
     sound = shot.sound.strip().rstrip(".")
     audio = f"Audio: {sound}. No music" if sound else "Audio: the quiet natural ambience of the scene. No music"
     return _sentences(STATIC_OPEN, shot.motion_prompt or shot.description, STATIC_CLOSE, audio)
@@ -162,7 +163,8 @@ def cast_ref_request(film: Film, member: CastMember, settings: Settings) -> Stil
 def clip_request(
     film: Film, shot: Shot, quality: Quality, settings: Settings, lookup: AssetLookup
 ) -> ClipRequest | None:
-    """None when the shot has no selected still yet: a clip always starts from one."""
+    """None when the shot has no selected still yet: a clip is always built on one
+    (as its first frame, its midpoint or its last frame: `shot.still_at`)."""
     found = lookup(shot.still)
     if not found:
         return None
@@ -179,6 +181,7 @@ def clip_request(
         seed=shot.motion_seed,
         model=settings.video.draft_model if quality == "draft" else settings.video.final_model,
         negative_prompt=STATIC_NEGATIVE,
+        still_at=shot.still_at,
     )
 
 

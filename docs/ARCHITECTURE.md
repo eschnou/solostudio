@@ -343,10 +343,19 @@ look's style line.
   the clips: the video model takes the still as its first frame and benefits
   from the detail.
 
-**Clips** (LTX image-to-video; the still is frame 0). The prompt is a
+**Clips** (LTX image-to-video, built on the shot's still). The prompt is a
 locked-camera sentence + `shot.motion_prompt` + a closing "the camera never
 moves" sentence + "Audio: {sound}. No music."
 
+- `shot.still_at` says where the still sits in the clip: `start` (frame 0,
+  pinned exactly; the default), `end` (the last frame) or `middle`. The last two
+  are guides the model steers toward, so the frame comes out close to the still,
+  not identical. `end` is for entrances, arrivals and reveals: characters who walk
+  into an empty frame only match their cast pictures when the still that shows
+  them is where the clip is headed. Tested on a five-second draft: with `end` the
+  clip opened on a near-empty bridge and finished in the still's pose; with
+  `middle` it passed through the pose at its midpoint. Clips made before the
+  option existed keep their hash (`start` is left out of it).
 - `motion_prompt` says what happens next as beats in order, with physical verbs.
   It does not describe the picture again: words spent on appearance come back as
   a still image that barely moves.
