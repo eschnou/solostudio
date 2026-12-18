@@ -102,6 +102,10 @@ class Shot(_Model):
     still: str | None = None
     draft: str | None = None
     final: str | None = None
+    # Slot ("still", "draft", "final") → the input hash for which the selected take
+    # was chosen on purpose although it was made from other inputs (an older prompt,
+    # another still). While the shot's inputs stay the same, that take is the slot's.
+    kept: dict[str, str] = Field(default_factory=dict)
 
 
 class Storyboard(_Model):

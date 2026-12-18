@@ -56,6 +56,8 @@ export interface Shot {
   still: string | null;
   draft: string | null;
   final: string | null;
+  /** Slot → input hash for which the selected take was kept on purpose. */
+  kept: Record<string, string>;
 }
 
 export interface Storyboard {
@@ -299,7 +301,8 @@ export interface OpArgs {
   duplicate_shot: { id: string };
   set_durations: { durations: Record<string, number> };
   fit_to_music: { bpm: number; beats_per_bar?: number; unit?: "beat" | "bar" };
-  select_take: { id: string; slot: "still" | "draft" | "final"; asset_id: string | null; seed?: number };
+  /** `keep`: the slot's current input hash, to keep a take that was made from other inputs. */
+  select_take: { id: string; slot: "still" | "draft" | "final"; asset_id: string | null; seed?: number; keep?: string };
   reroll: { id: string; slot: "still" | "clip" };
   set_soundtrack: { prompt?: string; lyrics?: string; bpm?: number };
   update_soundtrack: {

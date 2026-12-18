@@ -2,9 +2,14 @@
 
 Rules (docs/ARCHITECTURE.md "Slots, takes and staleness"):
 
+0. the selected take was kept on purpose for the current request (`Shot.kept`) → ready
 1. an asset whose (kind, owner, quality, input_hash) equals the current request → ready
 2. else the selected take exists → stale
 3. else missing
+
+Rule 0 is how an older take is chosen: one made from another motion prompt or
+another still never matches the current request, so without it rule 1 would
+hand the slot straight back to the take that does.
 
 Requests are built from a *resolved* film: each cast member's `ref` and each
 shot's `still` are replaced by the slot's resolved asset (ready or stale). So a
@@ -57,9 +62,18 @@ def resolve(film: Film, assets: dict[str, Asset], project_dir: Path, settings: S
         return (a, project_dir / a.file) if a else None
 
     def slot(
-        kind: AssetKind, owner: str | None, quality: Quality | None, req: Request | None, selected: str | None
+        kind: AssetKind,
+        owner: str | None,
+        quality: Quality | None,
+        req: Request | None,
+        selected: str | None,
+        kept: str | None = None,
     ) -> Slot:
         h = req.input_hash if req is not None else None
+        if h is not None and kept == h:
+            chosen = assets.get(selected) if selected else None
+            if chosen is not None and chosen.kind == kind:
+                return Slot(state="ready", asset_id=chosen.id, input_hash=h)
         if h is not None:
             hit = by_key.get((kind, owner, quality, h))
             if hit:
@@ -85,12 +99,12 @@ def resolve(film: Film, assets: dict[str, Asset], project_dir: Path, settings: S
     for shot in work.storyboard.shots:
         st = ShotStatus()
         sreq = recipes.still_request(work, shot, settings, lookup)
-        st.still = slot("still", shot.id, None, sreq, shot.still)
+        st.still = slot("still", shot.id, None, sreq, shot.still, shot.kept.get("still"))
         requests[("still", shot.id, None)] = sreq
         shot.still = st.still.asset_id
         for q in ("draft", "final"):
             creq = recipes.clip_request(work, shot, q, settings, lookup)  # type: ignore[arg-type]
-            s = slot("clip", shot.id, q, creq, getattr(shot, q))  # type: ignore[arg-type]
+            s = slot("clip", shot.id, q, creq, getattr(shot, q), shot.kept.get(q))  # type: ignore[arg-type]
             setattr(st, q, s)
             if creq is not None:
                 requests[("clip", shot.id, q)] = creq

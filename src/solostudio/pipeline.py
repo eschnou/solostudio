@@ -215,12 +215,35 @@ class Studio:
     ) -> tuple[ProjectView, str, dict]:
         film = self.store.load(project_id)
         result = ops.apply_op(film, op, args)
+        if op == "select_take" and source == "user":
+            result = self._keep_take(project_id, film, args, result)
         changed = self.store.save(project_id, result.film, source=source, label=result.summary)
         if changed:
             self._publish(project_id)
             if result.film.title != film.title:
                 self.bus.publish("projects", {})
         return self.view(project_id), result.summary, result.data
+
+    def _keep_take(self, project_id: str, film: Film, args: dict, result: ops.OpResult) -> ops.OpResult:
+        """The take someone picks is the take the shot shows, whatever it was made from.
+
+        Taking over the take's seed is enough when the seed is all that differs.
+        A take made from other inputs (an older motion prompt, another still) never
+        matches the current request, and the slot would go straight back to the take
+        that does: such a take is kept as it is instead (`Shot.kept`), until the
+        shot's inputs change again."""
+        slot, asset_id = args.get("slot"), args.get("asset_id")
+        shot = result.film.shot(str(args.get("id", "")))
+        if not asset_id or args.get("keep") or shot is None or slot not in ("still", "draft", "final"):
+            return result
+        after = self._resolve(project_id, result.film).status.shots.get(shot.id)
+        if after is None or getattr(after, slot).asset_id == asset_id:
+            return result
+        before = self._resolve(project_id, film).status.shots.get(shot.id)
+        current = getattr(before, slot).input_hash if before else None
+        if not current:
+            return result
+        return ops.apply_op(film, "select_take", {**args, "seed": None, "keep": current})
 
     @contextmanager
     def batch(self, project_id: str, label: str = "") -> Iterator[None]:

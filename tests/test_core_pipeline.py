@@ -284,3 +284,37 @@ async def test_queue_hold_defers_new_jobs(studio):
         assert [j.status for j in jobs] == ["queued"] * 3
     await settle(studio)
     assert states(studio.view(pid)) == ["ready"] * 3
+
+
+async def test_an_older_take_made_from_other_inputs_can_be_chosen_and_kept(studio):
+    pid = with_storyboard(studio)
+    sid = studio.view(pid).film.storyboard.shots[0].id
+    await studio.generate(pid, "clips", ids=[sid])
+    await settle(studio)
+    first = studio.view(pid).status.shots[sid].draft.asset_id
+    studio.apply(pid, "update_shot", {"id": sid, "motion_prompt": "She turns and runs back down the stairs."})
+    await studio.generate(pid, "clips", ids=[sid])
+    await settle(studio)
+    v = studio.view(pid)
+    second = v.status.shots[sid].draft.asset_id
+    assert second != first and v.status.shots[sid].draft.state == "ready"
+
+    # Picking the older take makes it the shot's draft, and it is not out of date,
+    # although the take that matches the current prompt still exists.
+    seed = v.film.storyboard.shots[0].motion_seed
+    old_seed = v.assets[first].params["seed"]
+    v = studio.apply(pid, "select_take", {"id": sid, "slot": "draft", "asset_id": first, "seed": old_seed})[0]
+    assert (v.status.shots[sid].draft.asset_id, v.status.shots[sid].draft.state) == (first, "ready")
+    assert v.film.storyboard.shots[0].motion_seed == seed  # the shot itself is untouched
+    jobs = await studio.generate(pid, "clips")  # nothing to render for this shot: its draft is not out of date
+    assert all(j.target != sid for j in jobs)
+    await settle(studio)
+
+    # Going back to the newer take works the ordinary way.
+    v = studio.apply(pid, "select_take", {"id": sid, "slot": "draft", "asset_id": second})[0]
+    assert (v.status.shots[sid].draft.asset_id, v.status.shots[sid].draft.state) == (second, "ready")
+
+    # A kept take stops being kept when the shot changes again.
+    studio.apply(pid, "select_take", {"id": sid, "slot": "draft", "asset_id": first})
+    v = studio.apply(pid, "update_shot", {"id": sid, "motion_prompt": "She stops and listens."})[0]
+    assert (v.status.shots[sid].draft.asset_id, v.status.shots[sid].draft.state) == (first, "stale")

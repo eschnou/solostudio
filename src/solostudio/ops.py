@@ -543,12 +543,22 @@ class SelectTake(_Args):
     slot: Literal["still", "draft", "final"]
     asset_id: str | None
     seed: int | None = Field(None, description="Seed of the selected take, so the take is not seen as stale")
+    keep: str | None = Field(
+        None,
+        description="The slot's current input hash, when the take was made from other inputs (an older prompt, "
+        "another still): the take is kept as the slot's material until the shot's inputs change again",
+    )
 
 
 @op("select_take", "Select which take a shot uses.", agent=False)
 def select_take(film: Film, a: SelectTake) -> OpResult:
     shot = _need_shot(film, a.id)
     setattr(shot, a.slot, a.asset_id)
+    if a.keep and a.asset_id:
+        # The take stays what it is: nothing about the shot (not even the seed) follows it.
+        shot.kept[a.slot] = a.keep
+        return OpResult(_touch(film), f"{_shot_ref(film, shot)}: {a.slot} take selected")
+    shot.kept.pop(a.slot, None)
     if a.seed is not None:
         if a.slot == "still":
             shot.seed = a.seed
