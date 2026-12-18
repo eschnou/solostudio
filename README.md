@@ -6,7 +6,7 @@ models, arrange on a timeline, produce your final HD video.
 
 Everything runs on your machine. Nothing is sent anywhere.
 
-![The Edit page: player, shot panel, timeline with clip filmstrips, and the assistant](docs/images/edit.png)
+https://github.com/user-attachments/assets/fb89df6c-98c5-4907-afc0-13f4839b50f7
 
 ```
 idea ─▶ storyboard ─▶ look & cast ─▶ stills ─▶ soundtrack ─▶ draft video ─▶ final video ─▶ titles ─▶ export
