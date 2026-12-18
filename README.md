@@ -31,6 +31,22 @@ It makes 15 to 60 second films end to end. Expect rough edges:
   video 47 GB for drafts and 70 GB for finals, plus music).
 - [uv](https://docs.astral.sh/uv/), `ffmpeg`, and Node.js to build the web app.
 
+## Models
+
+SoloStudio has been tested with these models only. Each is a conversion for
+Apple Silicon of an original model, run by its own tool:
+
+| For | Model as run | Original model | Run with |
+| --- | --- | --- | --- |
+| Assistant | [Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed](https://huggingface.co/Youssofal/Qwen4-35B-A3B-MTPLX-Optimized-Speed) | [Qwen/Qwen4-35B-A3B](https://huggingface.co/Qwen/Qwen4-35B-A3B) | [MTPLX](https://github.com/youssofal/mtplx) |
+| Stills | [mflux-community/flux-3-image-klein-mflux-q8](https://huggingface.co/mflux-community/flux-3-image-klein-mflux-q8) | [black-forest-labs/flux-3-image-klein](https://huggingface.co/black-forest-labs/flux-3-image-klein) | [mflux](https://github.com/filipstrand/mflux) |
+| Draft video | [dgrauet/ltx-2.5-mlx-q4](https://huggingface.co/dgrauet/ltx-2.5-mlx-q4) | [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) | [ltx-2-mlx](https://github.com/dgrauet/ltx-2-mlx) |
+| Final video | [dgrauet/ltx-2.5-mlx-q8](https://huggingface.co/dgrauet/ltx-2.5-mlx-q8) | [Lightricks/LTX-2.5](https://huggingface.co/Lightricks/LTX-2.5) | [ltx-2-mlx](https://github.com/dgrauet/ltx-2-mlx) |
+| Music | [ACE-Music/ACE-Music-V1-Flash](https://huggingface.co/ACE-Music/ACE-Music-V1-Flash), 8-bit | the same | [ACE Music](https://github.com/ACE-Music/ACE-Music-V1-Flash) |
+
+The assistant can be any OpenAI-compatible server with tool calling and vision
+(see "Settings"), but no other language model has been tried.
+
 ## Install
 
 **1. The models and their tools.** SoloStudio drives four local tools. Each is
@@ -193,4 +209,4 @@ SoloStudio is released under the [MIT licence](LICENSE).
 The models and tools it drives are separate projects with their own licences
 and terms, which also govern what you may do with the films you make. Check
 them before you publish or sell anything: MTPLX and the Qwen model, mflux and
-FLUX, ltx-2-mlx and LTX, ACE Music.
+FLUX, ltx-2-mlx and LTX, ACE Music. The table under "Models" links to each.
