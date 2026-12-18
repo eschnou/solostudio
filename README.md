@@ -6,7 +6,11 @@ models, arrange on a timeline, produce your final HD video.
 
 Everything runs on your machine. Nothing is sent anywhere.
 
-https://github.com/user-attachments/assets/fb89df6c-98c5-4907-afc0-13f4839b50f7
+<table><tr><td width="560">
+
+https://github.com/user-attachments/assets/41144fcb-7b1a-4911-bf01-c79bb595476c
+
+</td></tr></table>
 
 ```
 idea ─▶ storyboard ─▶ look & cast ─▶ stills ─▶ soundtrack ─▶ draft video ─▶ final video ─▶ titles ─▶ export
