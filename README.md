@@ -6,7 +6,7 @@ models and cut them on a timeline that plays from the first minute.
 
 Everything runs on your machine. Nothing is sent anywhere.
 
-![The Edit page: player, timeline with clip filmstrips, and the assistant](docs/images/edit.png)
+![The Edit page: player, shot panel, timeline with clip filmstrips, and the assistant](docs/images/edit.png)
 
 ```
 idea ─▶ storyboard ─▶ look & cast ─▶ stills ─▶ soundtrack ─▶ draft video ─▶ final video ─▶ titles ─▶ export
