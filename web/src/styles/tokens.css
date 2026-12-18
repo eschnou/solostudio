@@ -1,0 +1,103 @@
+/* SoloStudio design tokens.
+ *
+ * The look: a screening room. Near-black warm neutrals so the picture is the
+ * brightest thing on screen, one tungsten-amber accent, hairline borders instead
+ * of shadows, compact pro-tool density. System fonts only (the app is offline).
+ *
+ * Rules of thumb for anyone adding UI:
+ *  - Colour means something: amber = primary action / selection / playhead,
+ *    blue = still, violet = draft, green = final/ready, yellow = stale, red = error.
+ *    Everything else is neutral.
+ *  - Surfaces step up in lightness: app (--bg-0) < panel (--bg-1) < card (--bg-2)
+ *    < control (--bg-3). Separate with --line, not with shadows.
+ *  - Text has three levels: --text, --text-2 (secondary), --text-3 (hints, labels).
+ *  - Spacing on a 4px grid via --s-*; radii --r-*.
+ *  - Numbers that change (timecodes, durations, percentages) use .mono / tabular-nums.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --bg-0: #0b0b0c;
+  --bg-1: #121214;
+  --bg-2: #18181b;
+  --bg-3: #212125;
+  --bg-4: #2b2b30;
+  --bg-hover: rgba(255, 255, 255, 0.05);
+  --bg-press: rgba(255, 255, 255, 0.09);
+  --scrim: rgba(5, 5, 6, 0.72);
+
+  /* lines */
+  --line: #26262a;
+  --line-2: #34343a;
+  --line-3: #4a4a52;
+
+  /* text */
+  --text: #ededef;
+  --text-2: #a9a9b2;
+  --text-3: #71717b;
+  --text-4: #4e4e57;
+
+  /* accent: tungsten amber */
+  --accent: #f2a33a;
+  --accent-hover: #f7b455;
+  --accent-ink: #1c1203;
+  --accent-soft: rgba(242, 163, 58, 0.14);
+  --accent-line: rgba(242, 163, 58, 0.45);
+
+  /* semantic */
+  --still: #6aa8ff;
+  --draft: #a78bfa;
+  --final: #5cc48d;
+  --ok: #5cc48d;
+  --stale: #e6c04f;
+  --danger: #f0695d;
+  --danger-soft: rgba(240, 105, 93, 0.14);
+  --music: #4fc3c8;
+  --title: #e58fb5;
+
+  /* type */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", sans-serif;
+  --font-display: "New York", ui-serif, "Iowan Old Style", Georgia, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+
+  --fs-xs: 11px;
+  --fs-sm: 12px;
+  --fs-md: 13px;
+  --fs-lg: 15px;
+  --fs-xl: 19px;
+  --fs-2xl: 26px;
+  --fs-3xl: 38px;
+
+  /* spacing (4px grid) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* radii */
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 9px;
+  --r-4: 14px;
+  --r-full: 999px;
+
+  /* layout */
+  --topbar-h: 46px;
+  --control-h: 28px;
+  --control-h-lg: 34px;
+
+  /* motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 110ms;
+  --t-med: 200ms;
+
+  --shadow-pop: 0 12px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--line-2);
+  --focus-ring: 0 0 0 2px var(--bg-0), 0 0 0 4px var(--accent-line);
+}

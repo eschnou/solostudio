@@ -1,0 +1,206 @@
+/* Render queue pill + popover (top bar). */
+
+.queue {
+  position: relative;
+}
+.queue-pill {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px 0 7px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-full);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  animation: rise-in var(--t-med) var(--ease);
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.queue-pill:hover {
+  background: rgba(242, 163, 58, 0.22);
+}
+.queue-pill--done {
+  border-color: var(--line-2);
+  background: transparent;
+  color: var(--text-2);
+}
+.queue-pill--done:hover {
+  background: var(--bg-hover);
+}
+.queue-pill__icon {
+  width: 13px;
+  height: 13px;
+  color: var(--ok);
+}
+.queue-pill__icon--failed {
+  color: var(--danger);
+}
+.queue-pill__text {
+  font-size: var(--fs-xs);
+}
+.queue-pill__word {
+  font-family: var(--font-ui);
+}
+.queue-pill__eta {
+  opacity: 0.75;
+}
+@media (max-width: 1320px) {
+  .queue-pill__word,
+  .queue-pill__eta {
+    display: none;
+  }
+}
+.queue-ring {
+  width: 14px;
+  height: 14px;
+  transform: rotate(-90deg);
+}
+.queue-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.queue-ring__track {
+  stroke: var(--accent-line);
+  opacity: 0.45;
+}
+.queue-ring__bar {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 300ms linear;
+}
+
+.queue-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  width: 380px;
+  max-height: min(560px, 70vh);
+  background: var(--bg-2);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-pop);
+  animation: rise-in var(--t-fast) var(--ease);
+}
+.queue-pop__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex: none;
+  height: 40px;
+  padding: 0 var(--s-2) 0 var(--s-3);
+  border-bottom: 1px solid var(--line);
+}
+.queue-pop__title {
+  font-size: var(--fs-sm);
+  font-weight: 650;
+}
+.queue-pop__sum {
+  font-size: var(--fs-xs);
+}
+.queue-pop__body {
+  min-height: 0;
+  padding: var(--s-1) 0 var(--s-2);
+}
+.queue-pop__sep {
+  padding: var(--s-3) var(--s-3) var(--s-1);
+}
+.queue-pop__empty {
+  padding: var(--s-6) var(--s-3);
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.queue-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.queue-job {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  padding: 7px var(--s-2) 7px var(--s-3);
+  animation: fade-in var(--t-fast) var(--ease);
+}
+.queue-job:hover {
+  background: var(--bg-hover);
+}
+.queue-job__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 14px;
+  height: 18px;
+  color: var(--text-3);
+}
+.queue-job__icon svg {
+  width: 13px;
+  height: 13px;
+}
+.queue-job__icon .spinner {
+  width: 12px;
+  height: 12px;
+}
+.queue-job--done .queue-job__icon {
+  color: var(--ok);
+}
+.queue-job--failed .queue-job__icon {
+  color: var(--danger);
+}
+.queue-job__main {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.queue-job__line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  min-height: 18px;
+  font-size: var(--fs-sm);
+}
+.queue-job--queued .queue-job__line,
+.queue-list--recent .queue-job__line {
+  color: var(--text-2);
+}
+.queue-job--cancelled .queue-job__line {
+  color: var(--text-3);
+}
+.queue-job__film {
+  max-width: 120px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.queue-job__eta {
+  flex: none;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.queue-job__msg {
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.queue-job__err {
+  color: var(--danger);
+  font-size: var(--fs-xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.queue-job__cancel.icon-btn {
+  margin-top: -2px;
+  opacity: 0;
+}
+.queue-job:hover .queue-job__cancel,
+.queue-job__cancel:focus-visible {
+  opacity: 1;
+}

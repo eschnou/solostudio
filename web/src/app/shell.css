@@ -1,0 +1,224 @@
+/* Studio shell: topbar / (workspace | assistant) / timeline. */
+
+.studio {
+  display: grid;
+  grid-template-rows: var(--topbar-h) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  height: 100%;
+  background: var(--bg-0);
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  padding: 0 var(--s-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.topbar__left,
+.topbar__right {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.topbar__right {
+  justify-content: flex-end;
+}
+.topbar__sep {
+  width: 1px;
+  height: 18px;
+  background: var(--line-2);
+  margin: 0 var(--s-1);
+  flex: none;
+}
+.topbar__title {
+  max-width: 320px;
+  font-weight: 600;
+  font-size: var(--fs-md);
+}
+.topbar__meta {
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+
+.brand {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--accent);
+  flex: none;
+}
+.brand:hover {
+  background: var(--bg-hover);
+}
+.brand svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Stage tabs: the film's production path, left to right. */
+.stages {
+  display: flex;
+  align-items: stretch;
+  height: var(--topbar-h);
+  gap: 2px;
+}
+.stage-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-md);
+  font-weight: 600;
+  transition: color var(--t-fast) var(--ease);
+}
+.stage-tab:hover {
+  color: var(--text);
+}
+.stage-tab__n {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-4);
+}
+.stage-tab[aria-current="page"] {
+  color: var(--text);
+}
+.stage-tab[aria-current="page"] .stage-tab__n {
+  color: var(--accent);
+}
+.stage-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: -1px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
+}
+.stage-tab:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--accent-line);
+  border-radius: var(--r-2);
+}
+
+.studio__body {
+  display: flex;
+  min-height: 0;
+}
+.studio__main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.studio__stage {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.studio__timeline {
+  flex: none;
+  border-top: 1px solid var(--line);
+  background: var(--bg-1);
+  overflow: hidden;
+}
+.studio__chat {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: var(--bg-1);
+}
+
+.studio__center {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+
+/* System status popover */
+.sys {
+  position: relative;
+}
+.sys__btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-sm);
+}
+.sys__btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.sys__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+}
+.sys__dot[data-level="warn"] {
+  background: var(--stale);
+}
+.sys__dot[data-level="down"] {
+  background: var(--danger);
+}
+.sys__pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 80;
+  width: 300px;
+  padding: var(--s-3);
+  background: var(--bg-2);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-pop);
+  animation: rise-in var(--t-fast) var(--ease);
+}
+.sys__row {
+  display: grid;
+  grid-template-columns: 8px 64px minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--s-2);
+  padding: 5px 0;
+  font-size: var(--fs-sm);
+}
+.sys__row .sys__dot {
+  align-self: center;
+}
+.sys__name {
+  color: var(--text-2);
+  font-weight: 600;
+}
+.sys__detail {
+  color: var(--text-3);
+  overflow-wrap: anywhere;
+}
+.sys__foot {
+  margin-top: var(--s-2);
+  padding-top: var(--s-2);
+  border-top: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}

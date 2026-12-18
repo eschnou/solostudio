@@ -1,0 +1,63 @@
+Mode: Distilled Two-Stage (half-res + upscale + distilled refine)
+  Model: dgrauet/ltx-2.5-mlx-q4
+
+Fetching 28 files:   0%|          | 0/28 [00:00<?, ?it/s]
+Fetching 28 files: 100%|██████████| 28/28 [00:00<00:00, 22915.22it/s]
+[Loading text encoder (Gemma)] ...
+PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[Loading text encoder (Gemma)] done in 1.9s
+[Encoding prompt] ...
+[Encoding prompt] done in 5.9s
+[Loading transformer (transformer-distilled.safetensors)] ...
+[Loading transformer (transformer-distilled.safetensors)] done in 0.3s
+[estimate] denoising (ancestral): 4 steps x 1 passes over 585 video + 101 audio tokens = 4 forwards (cost follows total clip length, not the regenerated window)
+
+Denoising (ancestral):   0%|          | 0/4 [00:00<?, ?it/s]
+                                                            
+[estimate] denoising (ancestral): ~6 s remaining (2.1 s/forward) (first step includes warm-up)
+
+Denoising (ancestral):   0%|          | 0/4 [00:02<?, ?it/s]
+Denoising (ancestral):  25%|██▌       | 1/4 [00:02<00:06,  2.07s/it]
+                                                                    
+[estimate] denoising (ancestral): ~4 s remaining (2.1 s/forward) (refined)
+
+Denoising (ancestral):  25%|██▌       | 1/4 [00:04<00:06,  2.07s/it]
+Denoising (ancestral):  50%|█████     | 2/4 [00:04<00:04,  2.08s/it]
+Denoising (ancestral):  75%|███████▌  | 3/4 [00:06<00:02,  2.08s/it]
+Denoising (ancestral):  75%|███████▌  | 3/4 [00:08<00:02,  2.78s/it]
+[estimate] denoising (ancestral): 1 steps x 1 passes over 2340 video + 101 audio tokens = 1 forwards (cost follows total clip length, not the regenerated window)
+
+Denoising (ancestral):   0%|          | 0/1 [00:00<?, ?it/s]
+                                                            
+[estimate] denoising (ancestral): ~0 s remaining (6.6 s/forward) (first step includes warm-up)
+
+Denoising (ancestral):   0%|          | 0/1 [00:06<?, ?it/s]
+Denoising (ancestral):   0%|          | 0/1 [00:06<?, ?it/s]
+[Loading decoders (VAE + audio + vocoder)] ...
+[Loading decoders (VAE + audio + vocoder)] done in 0.1s
+[Decoding video + audio + muxing] ...
+[vae-decode tiling] untiled est. 12.5 GB budget=24.0 GB
+[vae-decode tiling] peak Metal memory 13.78 GB
+[Decoding video + audio + muxing] done in 6.3s
+
+Saved to: /tmp/solostudio/draftC_s1x4_s2x1.mp4
+Time: 31.7s
+       32,14 real         4,82 user        28,79 sys
+          6161645568  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             4454234  page reclaims
+                2414  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  41  messages received
+                   1  signals received
+               20756  voluntary context switches
+              225228  involuntary context switches
+           146884581  instructions retired
+            65622392  cycles elapsed
+            12550696  peak memory footprint
+exit=0

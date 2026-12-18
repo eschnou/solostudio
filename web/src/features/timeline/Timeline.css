@@ -1,0 +1,582 @@
+/* Timeline: bar, then a gutter of track icons beside the time-scaled area. */
+
+.tl {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-1);
+}
+
+/* ── bar ─────────────────────────────────────────── */
+.tl-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 0 var(--s-2) 0 6px;
+  border-bottom: 1px solid var(--line);
+}
+.tl-bar__play {
+  color: var(--text);
+}
+.tl-bar__play svg {
+  fill: currentColor;
+}
+.tl-bar__tc {
+  padding: 0 var(--s-2) 0 4px;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.tl-bar__meta {
+  margin-right: var(--s-2);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.tl-bar__snap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+}
+.tl-bar__snap:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.tl-bar__snap svg {
+  width: 13px;
+  height: 13px;
+}
+.tl-bar__snap[data-on="true"] {
+  color: var(--music);
+}
+.tl-bar__sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 var(--s-1);
+  background: var(--line-2);
+}
+.tl-bar__zoom {
+  width: 84px;
+  height: 16px;
+  appearance: none;
+  background: transparent;
+}
+.tl-bar__zoom::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--text-3) var(--fill, 0%), var(--bg-4) var(--fill, 0%));
+}
+.tl-bar__zoom::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--text-2);
+}
+.tl-bar__zoom:hover::-webkit-slider-thumb {
+  background: var(--text);
+}
+
+/* ── body ────────────────────────────────────────── */
+.tl-body {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: 18px minmax(34px, 1fr) minmax(18px, 0.4fr) minmax(18px, 26px);
+}
+.tl-gutter {
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  border-right: 1px solid var(--line);
+  background: var(--bg-1);
+}
+.tl-gutter__cell {
+  display: grid;
+  place-items: center;
+  color: var(--text-4);
+  border-bottom: 1px solid var(--line);
+}
+.tl-gutter__cell:first-child {
+  border-bottom-color: var(--line);
+}
+.tl-gutter__cell:last-child {
+  border-bottom: 0;
+}
+.tl-gutter__cell svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tl-area {
+  position: relative;
+  grid-row: 1 / -1;
+  display: grid;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bg-0);
+}
+
+.tl-ruler {
+  position: relative;
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--line);
+  cursor: col-resize;
+  touch-action: none;
+}
+.tl-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.tl-track {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.tl-lane {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc(var(--tl-sx, 0) * -1px));
+  will-change: transform;
+}
+
+.tl-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-left: var(--s-3);
+  gap: 4px;
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+  pointer-events: none;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.tl-hint--quiet {
+  color: var(--text-4);
+}
+.tl-hint__link {
+  pointer-events: auto;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--text-2);
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--line-3);
+  text-underline-offset: 2px;
+}
+.tl-hint__link:hover {
+  color: var(--text);
+}
+
+/* ── shots ───────────────────────────────────────── */
+.tl-track--shots {
+  background: var(--bg-0);
+}
+.tl-shot {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  overflow: hidden;
+  border-radius: var(--r-1);
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  /* 1px gap between neighbours */
+  clip-path: inset(0 1px 0 0 round var(--r-1));
+  cursor: grab;
+  touch-action: none;
+  contain: layout paint;
+}
+.tl-track--shots[data-moving="true"] .tl-shot:not(.tl-shot--dragged) {
+  transition: left 140ms var(--ease);
+}
+.tl-shot--empty {
+  background: repeating-linear-gradient(135deg, transparent 0 7px, rgba(255, 255, 255, 0.025) 7px 8px), var(--bg-2);
+}
+.tl-shot__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+}
+.tl-shot--stale .tl-shot__img,
+.tl-shot--stale .tl-shot__strip {
+  filter: saturate(0.35) brightness(0.75);
+}
+/* A shot that has a clip: frames across the block and a line in the clip's colour. */
+.tl-shot__strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  background-size: cover;
+  background-position: center;
+  pointer-events: none;
+}
+.tl-shot__frame {
+  flex: none;
+  height: 100%;
+  background-repeat: no-repeat;
+  box-shadow: inset -1px 0 0 rgba(8, 8, 9, 0.55);
+}
+.tl-shot__frame:last-child {
+  box-shadow: none;
+}
+.tl-shot--clip::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 1px;
+  bottom: 0;
+  height: 2px;
+  z-index: 1;
+  background: var(--draft);
+  pointer-events: none;
+}
+.tl-shot--clip[data-quality="final"]::before {
+  background: var(--final);
+}
+.tl-shot__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(8, 8, 9, 0.62), rgba(8, 8, 9, 0) 46%, rgba(8, 8, 9, 0) 62%, rgba(8, 8, 9, 0.6)),
+    linear-gradient(to right, rgba(8, 8, 9, 0.05), rgba(8, 8, 9, 0.55));
+  pointer-events: none;
+}
+.tl-shot:hover .tl-shot__shade {
+  background:
+    linear-gradient(to bottom, rgba(8, 8, 9, 0.5), rgba(8, 8, 9, 0) 46%, rgba(8, 8, 9, 0) 62%, rgba(8, 8, 9, 0.5)),
+    linear-gradient(to right, rgba(8, 8, 9, 0), rgba(8, 8, 9, 0.45));
+}
+.tl-shot__head {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  right: 8px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--text);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+.tl-shot__n {
+  flex: none;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(8, 8, 9, 0.55);
+  color: var(--text-2);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: center;
+  text-shadow: none;
+}
+.tl-shot--selected .tl-shot__n {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.tl-shot__foot {
+  position: absolute;
+  left: 5px;
+  right: 8px;
+  bottom: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+}
+.tl-shot__foot .tl-shot__pips {
+  position: static;
+  padding: 2px 3px;
+}
+.tl-shot__dur {
+  font-size: 10px;
+  color: var(--text-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+/* Short tracks: keep the number, drop the footer. */
+@container (max-height: 46px) {
+  .tl-shot__foot {
+    display: none;
+  }
+}
+.tl-track--shots {
+  container-type: size;
+}
+
+.tl-shot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-1);
+  pointer-events: none;
+  transition: box-shadow var(--t-fast) var(--ease);
+}
+.tl-shot:hover::after {
+  box-shadow: inset 0 0 0 1px var(--line-3);
+}
+.tl-shot--selected::after,
+.tl-shot--selected:hover::after {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.tl-shot--dragged {
+  z-index: 3;
+  cursor: grabbing;
+  opacity: 0.92;
+  clip-path: none;
+}
+.tl-shot--dragged::after {
+  box-shadow:
+    inset 0 0 0 2px var(--accent),
+    0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+[data-dragging="move"] .tl-shot {
+  cursor: grabbing;
+}
+
+/* Right edge: retime. */
+.tl-shot__handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.tl-shot__handle::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 3px;
+  width: 2px;
+  height: 16px;
+  max-height: 60%;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: var(--text);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.tl-shot:hover .tl-shot__handle::after {
+  opacity: 0.55;
+}
+.tl-shot__handle:hover::after,
+.tl-shot--retiming .tl-shot__handle::after {
+  opacity: 1;
+  background: var(--accent);
+}
+.tl-shot--retiming::after {
+  box-shadow:
+    inset -2px 0 0 var(--accent),
+    inset 0 0 0 1px var(--accent-line);
+}
+[data-dragging="retime"],
+[data-dragging="retime"] * {
+  cursor: ew-resize !important;
+}
+.tl-shot__readout {
+  position: absolute;
+  top: 3px;
+  right: 12px;
+  z-index: 3;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: rgba(8, 8, 9, 0.85);
+  color: var(--text);
+  font-size: 10.5px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tl-shot__readout[data-snapped="true"] {
+  box-shadow: inset 0 0 0 1px rgba(79, 195, 200, 0.5);
+}
+
+.tl-shot__progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+.tl-shot__progress > div {
+  height: 100%;
+  background: var(--accent);
+  transition: width 300ms linear;
+}
+.tl-shot__progress[data-queued="true"] {
+  background: repeating-linear-gradient(90deg, var(--accent-line) 0 4px, transparent 4px 8px);
+  opacity: 0.6;
+}
+
+.tl-insert {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--accent);
+  pointer-events: none;
+}
+
+/* ── music ───────────────────────────────────────── */
+.tl-track--music {
+  background: rgba(79, 195, 200, 0.035);
+}
+
+/* ── titles ──────────────────────────────────────── */
+.tl-track--titles {
+  background: var(--bg-0);
+  border-bottom: 0;
+}
+.tl-title {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 8px;
+  padding: 0 6px 0 7px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: rgba(229, 143, 181, 0.16);
+  box-shadow:
+    inset 2px 0 0 var(--title),
+    inset 0 0 0 1px rgba(229, 143, 181, 0.28);
+  color: var(--text);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: grab;
+  touch-action: none;
+}
+.tl-title:hover {
+  background: rgba(229, 143, 181, 0.24);
+}
+.tl-title--selected,
+.tl-title--selected:hover {
+  box-shadow:
+    inset 2px 0 0 var(--title),
+    inset 0 0 0 1.5px var(--accent);
+}
+.tl-title--dragged {
+  z-index: 2;
+  cursor: grabbing;
+  background: rgba(229, 143, 181, 0.3);
+}
+.tl-title__text {
+  min-width: 0;
+  pointer-events: none;
+}
+.tl-title__link {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  color: var(--title);
+  pointer-events: none;
+}
+.tl-title__edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  cursor: ew-resize;
+  z-index: 1;
+}
+.tl-title__edge--l {
+  left: 0;
+}
+.tl-title__edge--r {
+  right: 0;
+}
+.tl-title__edge:hover {
+  background: rgba(229, 143, 181, 0.35);
+}
+
+.tl-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--music);
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* ── needle ──────────────────────────────────────── */
+.tl-needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--accent);
+  pointer-events: none;
+  z-index: 6;
+  will-change: transform;
+}
+.tl-needle::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -5px;
+  width: 11px;
+  height: 10px;
+  background: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+}
+
+/* ── scrollbar ───────────────────────────────────── */
+.tl-scrollbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 7px;
+  z-index: 7;
+}
+.tl-scrollbar__thumb {
+  position: absolute;
+  left: 0;
+  bottom: 1px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--bg-4);
+  transition:
+    height var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.tl-scrollbar:hover .tl-scrollbar__thumb {
+  height: 6px;
+  background: var(--line-3);
+}

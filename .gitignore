@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Web
+node_modules/
+web/dist/
+*.tsbuildinfo
+
+# Local data and secrets
+/projects/
+.env
+.DS_Store
+.claude/settings.local.json

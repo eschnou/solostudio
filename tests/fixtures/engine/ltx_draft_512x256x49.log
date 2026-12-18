@@ -1,0 +1,47 @@
+Mode: Distilled Two-Stage (half-res + upscale + distilled refine)
+  Model: dgrauet/ltx-2.5-mlx-q4
+Fetching 28 files:   0%|          | 0/28 [00:00<?, ?it/s]Fetching 28 files: 100%|██████████| 28/28 [00:00<00:00, 22046.28it/s]
+[Loading text encoder (Gemma)] ...
+PyTorch was not found. Models won't be available and only tokenizers, configuration and file/data utilities can be used.
+[Loading text encoder (Gemma)] done in 1.6s
+[Encoding prompt] ...
+[Encoding prompt] done in 6.7s
+[Loading transformer (transformer-distilled.safetensors)] ...
+[Loading transformer (transformer-distilled.safetensors)] done in 0.3s
+two-stage half-res snaps dims to multiples of 64; output will be 512x256 (requested 512x288). Use --single-stage for exact dims.
+[estimate] denoising (ancestral): 8 steps x 1 passes over 224 video + 51 audio tokens = 8 forwards (cost follows total clip length, not the regenerated window)
+Denoising (ancestral):   0%|          | 0/8 [00:00<?, ?it/s]                                                            [estimate] denoising (ancestral): ~37 s remaining (5.2 s/forward) (first step includes warm-up)
+Denoising (ancestral):   0%|          | 0/8 [00:05<?, ?it/s]Denoising (ancestral):  12%|█▎        | 1/8 [00:05<00:36,  5.21s/it]                                                                    [estimate] denoising (ancestral): ~7 s remaining (1.2 s/forward) (refined)
+Denoising (ancestral):  12%|█▎        | 1/8 [00:06<00:36,  5.21s/it]Denoising (ancestral):  25%|██▌       | 2/8 [00:06<00:17,  2.87s/it]Denoising (ancestral):  38%|███▊      | 3/8 [00:07<00:10,  2.11s/it]Denoising (ancestral):  50%|█████     | 4/8 [00:08<00:07,  1.76s/it]Denoising (ancestral):  62%|██████▎   | 5/8 [00:10<00:04,  1.57s/it]Denoising (ancestral):  75%|███████▌  | 6/8 [00:11<00:02,  1.46s/it]Denoising (ancestral):  88%|████████▊ | 7/8 [00:12<00:01,  1.38s/it]Denoising (ancestral):  88%|████████▊ | 7/8 [00:13<00:01,  1.97s/it]
+[estimate] denoising (ancestral): 3 steps x 1 passes over 896 video + 51 audio tokens = 3 forwards (cost follows total clip length, not the regenerated window)
+Denoising (ancestral):   0%|          | 0/3 [00:00<?, ?it/s]                                                            [estimate] denoising (ancestral): ~6 s remaining (3.1 s/forward) (first step includes warm-up)
+Denoising (ancestral):   0%|          | 0/3 [00:03<?, ?it/s]Denoising (ancestral):  33%|███▎      | 1/3 [00:03<00:06,  3.12s/it]                                                                    [estimate] denoising (ancestral): ~3 s remaining (2.7 s/forward) (refined)
+Denoising (ancestral):  33%|███▎      | 1/3 [00:05<00:06,  3.12s/it]Denoising (ancestral):  67%|██████▋   | 2/3 [00:05<00:02,  2.88s/it]Denoising (ancestral):  67%|██████▋   | 2/3 [00:08<00:04,  4.27s/it]
+[Loading decoders (VAE + audio + vocoder)] ...
+[Loading decoders (VAE + audio + vocoder)] done in 0.0s
+[Decoding video + audio + muxing] ...
+[vae-decode tiling] untiled est. 4.5 GB budget=24.0 GB
+[vae-decode tiling] peak Metal memory 9.29 GB
+[Decoding video + audio + muxing] done in 3.2s
+
+Saved to: draft.mp4
+Time: 37.2s
+       37,85 real         5,13 user        37,69 sys
+          7774060544  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+             8285683  page reclaims
+                5109  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                  15  messages sent
+                  39  messages received
+                   1  signals received
+               18652  voluntary context switches
+              248215  involuntary context switches
+           214281012  instructions retired
+           102535994  cycles elapsed
+            11747880  peak memory footprint
+exit=0

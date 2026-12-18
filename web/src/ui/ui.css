@@ -1,0 +1,585 @@
+/* Primitives. Feature CSS lives next to each feature. */
+
+/* ── Button ─────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: var(--control-h);
+  padding: 0 11px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  background: var(--bg-3);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: default;
+  transition:
+    background var(--t-fast) var(--ease),
+    border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.btn:hover:not(:disabled) {
+  background: var(--bg-4);
+  border-color: var(--line-3);
+}
+.btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+.btn:disabled {
+  opacity: 0.45;
+}
+.btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.btn--primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: var(--accent-ink);
+  font-weight: 650;
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: transparent;
+}
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-2);
+}
+.btn--ghost:hover:not(:disabled) {
+  background: var(--bg-hover);
+  border-color: transparent;
+  color: var(--text);
+}
+.btn--danger {
+  color: var(--danger);
+}
+.btn--danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: transparent;
+}
+.btn--sm {
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--fs-xs);
+}
+.btn--lg {
+  height: var(--control-h-lg);
+  padding: 0 16px;
+  font-size: var(--fs-md);
+  border-radius: var(--r-3);
+}
+.btn--block {
+  width: 100%;
+}
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: var(--control-h);
+  height: var(--control-h);
+  border: 0;
+  border-radius: var(--r-2);
+  background: transparent;
+  color: var(--text-2);
+  cursor: default;
+  transition:
+    background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.icon-btn:hover:not(:disabled) {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+.icon-btn:active:not(:disabled) {
+  background: var(--bg-press);
+}
+.icon-btn:disabled {
+  opacity: 0.35;
+}
+.icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+.icon-btn--active {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.icon-btn--sm {
+  width: 22px;
+  height: 22px;
+}
+.icon-btn--sm svg {
+  width: 13px;
+  height: 13px;
+}
+.icon-btn--lg {
+  width: 34px;
+  height: 34px;
+}
+.icon-btn--lg svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* ── Fields ─────────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.field__label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-2);
+}
+.field__hint {
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--bg-0);
+  color: var(--text);
+  font-size: var(--fs-md);
+  transition:
+    border-color var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
+}
+.input,
+.select {
+  height: var(--control-h);
+  padding: 0 9px;
+}
+.textarea {
+  display: block;
+  padding: 7px 9px;
+  line-height: 1.5;
+  resize: none;
+  overflow: hidden;
+}
+.input:hover,
+.textarea:hover,
+.select:hover {
+  border-color: var(--line-2);
+}
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: var(--accent-line);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  background: var(--bg-1);
+}
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--text-4);
+}
+/* Quiet variant: reads as text until hovered or focused (titles, inline edits). */
+.input--quiet,
+.textarea--quiet {
+  background: transparent;
+  border-color: transparent;
+  padding-left: 6px;
+  padding-right: 6px;
+  margin-left: -6px;
+  margin-right: -6px;
+  width: calc(100% + 12px);
+}
+.input--quiet:hover,
+.textarea--quiet:hover {
+  background: var(--bg-hover);
+  border-color: transparent;
+}
+.select {
+  appearance: none;
+  padding-right: 26px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a9a9b2' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+}
+
+/* ── Segmented ──────────────────────────────────────── */
+.segmented {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border-radius: var(--r-2);
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+}
+.segmented__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.segmented__item:hover {
+  color: var(--text);
+}
+.segmented__item[aria-pressed="true"] {
+  background: var(--bg-4);
+  color: var(--text);
+}
+.segmented__item svg {
+  width: 13px;
+  height: 13px;
+}
+.segmented--block {
+  display: flex;
+}
+.segmented--block .segmented__item {
+  flex: 1;
+  justify-content: center;
+}
+
+/* ── Slider ─────────────────────────────────────────── */
+.slider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+.slider input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  height: 16px;
+  appearance: none;
+  background: transparent;
+}
+.slider input[type="range"]::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, var(--accent) var(--fill, 0%), var(--bg-4) var(--fill, 0%));
+}
+.slider input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: var(--text);
+  border: 0;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.slider__value {
+  min-width: 42px;
+  text-align: right;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+/* ── Badge / dot ────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 18px;
+  padding: 0 7px;
+  border-radius: var(--r-full);
+  background: var(--bg-3);
+  color: var(--text-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge svg {
+  width: 11px;
+  height: 11px;
+}
+.badge--accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.badge--ok {
+  background: rgba(92, 196, 141, 0.13);
+  color: var(--ok);
+}
+.badge--stale {
+  background: rgba(230, 192, 79, 0.13);
+  color: var(--stale);
+}
+.badge--danger {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-4);
+  flex: none;
+}
+
+/* ── Progress ───────────────────────────────────────── */
+.progress {
+  height: 3px;
+  border-radius: 3px;
+  background: var(--bg-4);
+  overflow: hidden;
+}
+.progress__bar {
+  height: 100%;
+  border-radius: 3px;
+  background: var(--accent);
+  transition: width 300ms linear;
+}
+.progress--indeterminate .progress__bar {
+  width: 35% !important;
+  animation: progress-slide 1.2s var(--ease) infinite;
+}
+@keyframes progress-slide {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--line-3);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex: none;
+}
+
+/* ── Modal ──────────────────────────────────────────── */
+.modal__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: var(--s-6);
+  background: var(--scrim);
+  backdrop-filter: blur(3px);
+  animation: fade-in var(--t-med) var(--ease);
+}
+.modal {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, var(--modal-w, 520px));
+  max-height: min(100%, 86vh);
+  background: var(--bg-1);
+  border-radius: var(--r-4);
+  box-shadow: var(--shadow-pop);
+  animation: rise-in var(--t-med) var(--ease);
+}
+.modal__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  padding: var(--s-4) var(--s-4) var(--s-3) var(--s-5);
+}
+.modal__title {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+}
+.modal__body {
+  padding: 0 var(--s-5) var(--s-5);
+  overflow-y: auto;
+}
+.modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
+  padding: var(--s-3) var(--s-5) var(--s-4);
+  border-top: 1px solid var(--line);
+}
+
+/* ── Menu ───────────────────────────────────────────── */
+.menu {
+  position: fixed;
+  z-index: 90;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--bg-2);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-pop);
+  animation: rise-in var(--t-fast) var(--ease);
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 28px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-align: left;
+}
+.menu__item:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+.menu__item:disabled {
+  opacity: 0.4;
+}
+.menu__item svg {
+  width: 14px;
+  height: 14px;
+  color: var(--text-3);
+  flex: none;
+}
+.menu__item--danger,
+.menu__item--danger svg {
+  color: var(--danger);
+}
+.menu__hint {
+  margin-left: auto;
+  padding-left: var(--s-4);
+  color: var(--text-3);
+  font-size: var(--fs-xs);
+}
+.menu__sep {
+  height: 1px;
+  margin: 4px 0;
+  background: var(--line);
+}
+
+/* ── Empty state ────────────────────────────────────── */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-3);
+  padding: var(--s-10) var(--s-6);
+  text-align: center;
+  color: var(--text-3);
+}
+.empty__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-3);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  color: var(--text-3);
+}
+.empty__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.empty__title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text-2);
+}
+.empty__text {
+  max-width: 340px;
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+
+/* ── Toasts ─────────────────────────────────────────── */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: var(--s-6);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  max-width: 520px;
+  padding: 8px 12px;
+  border-radius: var(--r-3);
+  background: var(--bg-3);
+  box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+  pointer-events: auto;
+  animation: rise-in var(--t-med) var(--ease);
+}
+.toast svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+.toast--error svg {
+  color: var(--danger);
+}
+.toast--ok svg {
+  color: var(--ok);
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--r-1);
+  border: 1px solid var(--line-2);
+  background: var(--bg-2);
+  color: var(--text-3);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+
+/* Thin handle between resizable regions. */
+.resize-handle {
+  position: relative;
+  flex: none;
+  z-index: 5;
+}
+.resize-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: 0;
+  transition: opacity var(--t-fast) var(--ease);
+}
+.resize-handle:hover::after,
+.resize-handle[data-dragging="true"]::after {
+  opacity: 0.6;
+}
+.resize-handle--x {
+  width: 5px;
+  margin: 0 -2px;
+  cursor: col-resize;
+}
+.resize-handle--y {
+  height: 5px;
+  margin: -2px 0;
+  cursor: row-resize;
+}

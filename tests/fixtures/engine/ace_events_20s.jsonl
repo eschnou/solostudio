@@ -1,0 +1,119 @@
+{"t": 0.05, "event": "status", "status": "running", "seed": 7, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 1, "elapsed": 0.00047066700062714517}
+{"t": 0.05, "poll_status": "running", "progress": null}
+{"t": 0.55, "poll_status": "running", "progress": null}
+{"t": 1.06, "poll_status": "running", "progress": null}
+{"t": 1.56, "poll_status": "running", "progress": null}
+{"t": 2.06, "poll_status": "running", "progress": null}
+{"t": 2.57, "poll_status": "running", "progress": null}
+{"t": 3.07, "poll_status": "running", "progress": null}
+{"t": 3.58, "poll_status": "running", "progress": null}
+{"t": 4.09, "poll_status": "running", "progress": null}
+{"t": 4.59, "poll_status": "running", "progress": null}
+{"t": 5.1, "poll_status": "running", "progress": null}
+{"t": 5.61, "poll_status": "running", "progress": null}
+{"t": 6.27, "poll_status": "running", "progress": null}
+{"t": 6.78, "event": "lm_progress", "elapsed": 6.534271666998393, "stage": "plan", "tokens": 0, "seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 2}
+{"t": 6.78, "poll_status": "running", "progress": null}
+{"t": 7.29, "event": "metadata_preview", "elapsed": 6.9860645000007935, "metadata": {"bpm": 73}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 3}
+{"t": 7.29, "event": "lm_progress", "elapsed": 7.038607791997492, "stage": "plan", "tokens": 40, "seconds": 0.510715208001784, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 4}
+{"t": 7.29, "poll_status": "running", "progress": null}
+{"t": 7.8, "event": "lm_progress", "elapsed": 7.554902292002225, "stage": "plan", "tokens": 108, "seconds": 1.027151792004588, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 5}
+{"t": 7.8, "event": "metadata_preview", "elapsed": 7.6765334170049755, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 6}
+{"t": 7.8, "event": "metadata_preview", "elapsed": 7.725081292010145, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73, "duration": 184}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 7}
+{"t": 7.8, "event": "metadata_preview", "elapsed": 7.749698500003433, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73, "keyscale": "F major", "duration": 184}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 8}
+{"t": 7.8, "poll_status": "running", "progress": null}
+{"t": 8.31, "event": "metadata_preview", "elapsed": 7.77394374999858, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73, "keyscale": "F major", "duration": 184, "language": "zxx"}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 9}
+{"t": 8.31, "event": "stage_end", "elapsed": 7.7784280000050785, "stage": "plan", "reason": "stop", "seconds": 1.2497083750058664, "tokens": 155, "paused_seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 10}
+{"t": 8.31, "event": "lm_progress", "elapsed": 7.7793537079996895, "stage": "plan", "tokens": 0, "seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 11}
+{"t": 8.31, "event": "metadata_preview", "elapsed": 7.827745500006131, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 12}
+{"t": 8.31, "event": "metadata_preview", "elapsed": 7.87832408300892, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73, "keyscale": "A major", "duration": 20}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 13}
+{"t": 8.31, "event": "metadata_preview", "elapsed": 7.9034800000081304, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73, "keyscale": "A major", "duration": 20, "language": "zxx"}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 14}
+{"t": 8.31, "event": "stage_end", "elapsed": 7.908061374997487, "stage": "plan", "reason": "stop", "seconds": 0.12919937500555534, "tokens": 19, "paused_seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 15}
+{"t": 8.31, "event": "metadata", "elapsed": 7.908385542003089, "metadata": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "bpm": 73, "keyscale": "A major", "timesignature": "4", "duration": 20, "language": "zxx"}, "condition": {"caption": "An emotional and cinematic orchestral piece begins with gentle, reverberant piano arpeggios creating an introspective atmosphere. A lush string section enters softly, gradually swelling to build tension and grandeur. The arrangement crescendos into a powerful climax where soaring violins carry the main theme over forceful piano chords and subtle percussion swells. Following a brief, reflective piano-led interlude, the full orchestra returns for a second, more intense crescendo before gracefully deconstructing back to delicate solo piano figures that fade into silence.", "lyrics": "", "duration_seconds": 20.0, "bpm": 73, "timesignature": "4", "keyscale": "A major", "vocal_language": "zxx", "caption_source": "cot"}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 16}
+{"t": 8.31, "event": "lm_progress", "elapsed": 7.912207375004073, "stage": "abc", "tokens": 0, "seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 17}
+{"t": 8.31, "poll_status": "running", "progress": null}
+{"t": 8.82, "event": "lm_progress", "elapsed": 8.411364583007526, "stage": "abc", "tokens": 93, "seconds": 0.5023709170054644, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 32}
+{"t": 8.82, "poll_status": "running", "progress": null}
+{"t": 9.34, "event": "lm_progress", "elapsed": 8.926927624997916, "stage": "abc", "tokens": 230, "seconds": 1.017946584004676, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 53}
+{"t": 9.34, "poll_status": "running", "progress": null}
+{"t": 9.84, "event": "lm_progress", "elapsed": 9.44849720800994, "stage": "abc", "tokens": 377, "seconds": 1.5394882500113454, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 74}
+{"t": 9.84, "poll_status": "running", "progress": null}
+{"t": 10.35, "event": "lm_progress", "elapsed": 9.950855500006583, "stage": "abc", "tokens": 503, "seconds": 2.0418630420026602, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 94}
+{"t": 10.35, "poll_status": "running", "progress": null}
+{"t": 10.86, "event": "lm_progress", "elapsed": 10.47681645800185, "stage": "abc", "tokens": 662, "seconds": 2.5678571250027744, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 115}
+{"t": 10.86, "poll_status": "running", "progress": null}
+{"t": 11.37, "event": "lm_progress", "elapsed": 10.981268792005721, "stage": "abc", "tokens": 793, "seconds": 3.072343459003605, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 135}
+{"t": 11.37, "poll_status": "running", "progress": null}
+{"t": 11.87, "event": "lm_progress", "elapsed": 11.502710250002565, "stage": "abc", "tokens": 931, "seconds": 3.5936643340101, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 155}
+{"t": 11.87, "poll_status": "running", "progress": null}
+{"t": 12.38, "event": "lm_progress", "elapsed": 12.020282416997361, "stage": "abc", "tokens": 1011, "seconds": 4.111358459005714, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 167}
+{"t": 12.38, "poll_status": "running", "progress": null}
+{"t": 12.89, "event": "lm_progress", "elapsed": 12.555064625004889, "stage": "abc", "tokens": 1109, "seconds": 4.645790916998521, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 182}
+{"t": 12.89, "poll_status": "running", "progress": null}
+{"t": 13.4, "event": "lm_progress", "elapsed": 13.087535083002876, "stage": "abc", "tokens": 1213, "seconds": 5.178545167000266, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 196}
+{"t": 13.4, "poll_status": "running", "progress": null}
+{"t": 13.91, "event": "lm_progress", "elapsed": 13.611345792000066, "stage": "abc", "tokens": 1327, "seconds": 5.702402292008628, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 212}
+{"t": 13.91, "poll_status": "running", "progress": null}
+{"t": 14.42, "event": "lm_progress", "elapsed": 14.124338708003052, "stage": "abc", "tokens": 1478, "seconds": 6.215406584000448, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 232}
+{"t": 14.42, "poll_status": "running", "progress": null}
+{"t": 14.93, "event": "lm_progress", "elapsed": 14.630929999999353, "stage": "abc", "tokens": 1630, "seconds": 6.722014584011049, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 252}
+{"t": 14.93, "poll_status": "running", "progress": null}
+{"t": 15.44, "event": "lm_progress", "elapsed": 15.138117042006343, "stage": "abc", "tokens": 1764, "seconds": 7.229199917012011, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 272}
+{"t": 15.44, "poll_status": "running", "progress": null}
+{"t": 15.94, "event": "lm_progress", "elapsed": 15.648884708003607, "stage": "abc", "tokens": 1912, "seconds": 7.739966709006694, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 292}
+{"t": 15.94, "poll_status": "running", "progress": null}
+{"t": 16.44, "event": "lm_progress", "elapsed": 16.154315708001377, "stage": "abc", "tokens": 2040, "seconds": 8.24539629201172, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 312}
+{"t": 16.44, "poll_status": "running", "progress": null}
+{"t": 16.96, "event": "lm_progress", "elapsed": 16.6653802080109, "stage": "abc", "tokens": 2186, "seconds": 8.756450417000451, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 332}
+{"t": 16.96, "poll_status": "running", "progress": null}
+{"t": 17.47, "event": "lm_progress", "elapsed": 17.177845708007226, "stage": "abc", "tokens": 2324, "seconds": 9.268923292009276, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 352}
+{"t": 17.47, "poll_status": "running", "progress": null}
+{"t": 17.98, "event": "lm_progress", "elapsed": 17.688007125005242, "stage": "abc", "tokens": 2472, "seconds": 9.779039459011983, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 372}
+{"t": 17.98, "poll_status": "running", "progress": null}
+{"t": 18.49, "event": "lm_progress", "elapsed": 18.201199750008527, "stage": "abc", "tokens": 2614, "seconds": 10.292279334011255, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 392}
+{"t": 18.49, "poll_status": "running", "progress": null}
+{"t": 19.0, "event": "lm_progress", "elapsed": 18.716677250005887, "stage": "abc", "tokens": 2749, "seconds": 10.807770042010816, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 412}
+{"t": 19.0, "event": "stage_end", "elapsed": 18.814245083005517, "stage": "abc", "reason": "stop", "seconds": 10.905316417003633, "tokens": 2767, "paused_seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 416}
+{"t": 19.0, "event": "lm_progress", "elapsed": 18.818954832997406, "stage": "music", "tokens": 0, "seconds": 0.0, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 417}
+{"t": 19.0, "poll_status": "running", "progress": null}
+{"t": 19.5, "poll_status": "running", "progress": null}
+{"t": 20.01, "event": "lm_progress", "elapsed": 19.492369833009434, "stage": "music", "tokens": 1, "seconds": 0.6761961659940425, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 418}
+{"t": 20.01, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 19.926935499999672, "stage": "first_window", "current": 74, "total": 500}}
+{"t": 20.51, "event": "lm_progress", "elapsed": 20.000777833003667, "stage": "music", "tokens": 90, "seconds": 1.1845749579952098, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 419}
+{"t": 20.51, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 20.340479999998934, "stage": "first_window", "current": 163, "total": 500}}
+{"t": 21.02, "event": "lm_progress", "elapsed": 20.50334841699805, "stage": "music", "tokens": 205, "seconds": 1.6871421249961713, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 420}
+{"t": 21.02, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 20.964003458007937, "stage": "first_window", "current": 290, "total": 500}}
+{"t": 21.52, "event": "lm_progress", "elapsed": 21.010342667010264, "stage": "music", "tokens": 299, "seconds": 2.1937955409957794, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 421}
+{"t": 21.52, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.38254262499686, "stage": "first_window", "current": 375, "total": 500}}
+{"t": 22.04, "event": "lm_progress", "elapsed": 21.51631050001015, "stage": "music", "tokens": 397, "seconds": 2.7001085410011, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 422}
+{"t": 22.04, "event": "stage_end", "elapsed": 21.97670837500482, "stage": "music", "reason": "length", "seconds": 3.1605261660006363, "tokens": 500, "paused_seconds": 0.0, "music_count": 500, "first_music_elapsed": 19.51158825001039, "last_music_elapsed": 21.976526083002682, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 423}
+{"t": 22.04, "event": "stage_handoff", "elapsed": 21.980630582998856, "stage": "audio", "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 424}
+{"t": 22.04, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 22.54, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 23.04, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 23.55, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 24.06, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 24.57, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 25.07, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 25.58, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 26.09, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 26.59, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 27.1, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 27.61, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 28.11, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 28.62, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 29.12, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 29.63, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 30.14, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 30.64, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 31.15, "event": "dit", "elapsed": 31.095757041999605, "start": 0, "end": 500, "locked": 0, "redo": 0, "frames": 500, "model_frames": 768, "condition_cache_hit": false, "condition_seconds": 2.3087017079960788, "seconds": 7.441345625004033, "steps": 16, "nfe": 32, "sampler": "midpoint", "gdn_backend": "mlx", "shift": 1.0, "guidance": "apg", "cfg_scale": 1.0, "backend": "mlx", "mlx_memory_mib": {"active": 3079, "cache": 0, "peak": 4534}, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 425}
+{"t": 31.15, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 31.66, "poll_status": "running", "progress": {"event": "generation_progress", "elapsed": 21.976548874998116, "stage": "first_window", "current": 500, "total": 500}}
+{"t": 32.16, "event": "audio", "elapsed": 31.717733875004342, "start": 0, "end": 215040, "sample_rate": 48000, "retained": false, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 426}
+{"t": 32.16, "event": "first_pcm", "elapsed": 31.71775870800775, "samples": 215040, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 427}
+{"t": 32.16, "poll_status": "running", "progress": null}
+{"t": 32.67, "poll_status": "running", "progress": null}
+{"t": 33.18, "event": "decoder", "elapsed": 32.735536000007414, "start": 0, "end": 500, "samples": 744960, "seconds": 1.6376157920021797, "pcm_start": 215040, "codec_tail": 0, "backend": "mlx", "mlx_memory_mib": {"active": 3079, "cache": 0, "peak": 5135}, "first_piece_seconds": 0.620022125003743, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 428}
+{"t": 33.18, "event": "audio", "elapsed": 32.740475458005676, "start": 215040, "end": 960000, "sample_rate": 48000, "retained": false, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 429}
+{"t": 33.18, "event": "status", "status": "complete", "samples": 960000, "id": "51b5d9f9292b4f7cb1dd442d010bc1be", "seq": 430, "elapsed": 32.74991549999686}
+{"t": 33.18, "poll_status": "complete", "progress": null}

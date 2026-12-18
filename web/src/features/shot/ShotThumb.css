@@ -1,0 +1,98 @@
+.shot-thumb {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-2);
+  background: var(--bg-0);
+  isolation: isolate;
+}
+.shot-thumb__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter var(--t-med) var(--ease);
+}
+.shot-thumb--stale .shot-thumb__img {
+  filter: saturate(0.35) brightness(0.75);
+}
+.shot-thumb__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(135deg, transparent 0 9px, rgba(255, 255, 255, 0.018) 9px 10px),
+    var(--bg-1);
+  color: var(--text-4);
+  font-family: var(--font-display);
+  font-size: clamp(16px, 22cqw, 44px);
+  line-height: 1;
+}
+.shot-thumb {
+  container-type: inline-size;
+}
+.shot-thumb__busy {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+  padding: 7px;
+  background: linear-gradient(to top, rgba(8, 8, 9, 0.86), rgba(8, 8, 9, 0.25) 60%, transparent);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+}
+.shot-thumb__busy-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s-2);
+}
+.shot-thumb__slots {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 3px;
+  padding: 3px 4px;
+  border-radius: var(--r-full);
+  background: rgba(8, 8, 9, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+/* Slot pips: still / draft / final. Filled = ready, ring = stale, dim = missing. */
+.slot-pip {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-4);
+  opacity: 0.55;
+}
+.slot-pip--still[data-state="ready"] {
+  background: var(--still);
+  opacity: 1;
+}
+.slot-pip--draft[data-state="ready"] {
+  background: var(--draft);
+  opacity: 1;
+}
+.slot-pip--final[data-state="ready"] {
+  background: var(--final);
+  opacity: 1;
+}
+.slot-pip[data-state="stale"] {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--stale);
+  opacity: 1;
+}
+.slot-pip[data-busy="true"] {
+  background: var(--accent);
+  opacity: 1;
+  animation: pip-pulse 1s ease-in-out infinite;
+}
+@keyframes pip-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
