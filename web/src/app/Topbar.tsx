@@ -76,9 +76,11 @@ export function Topbar({ stage }: { stage: Stage }) {
           <Redo2 />
         </IconButton>
         <span className="topbar__sep" />
-        <IconButton label="Timeline (T)" active={timelineOpen} onClick={toggleTimeline}>
-          <PanelBottom />
-        </IconButton>
+        {stage === "edit" && (
+          <IconButton label="Timeline (T)" active={timelineOpen} onClick={toggleTimeline}>
+            <PanelBottom />
+          </IconButton>
+        )}
         <IconButton label="Assistant (A)" active={chatOpen} onClick={toggleChat}>
           <MessageSquare />
         </IconButton>

@@ -5,9 +5,10 @@ What each screen is for and how it behaves. Visual language: `web/src/styles/tok
 
 ## The idea of the app
 
-One person, one machine, one film. The film is always on screen as a timeline you
-can play; everything else is a way of changing it: typing into fields, dragging
-on the timeline, or telling the assistant. Rendering is slow, so the UI never
+One person, one machine, one film, worked on in four stages that each do one
+thing: Story (the storyboard), Sound (the soundtrack), Edit (the cut, on a
+timeline you can play) and Deliver (the export). The film changes by typing into
+fields, dragging on the timeline, or telling the assistant. Rendering is slow, so the UI never
 blocks on it: you queue, keep editing, and material "develops" in place.
 
 Design principles:
@@ -55,9 +56,10 @@ The front door. Top-left brand, top-right model status.
 
 Top bar: brand (home), film title (edit in place), duration · shots; stage tabs
 Story / Sound / Edit / Deliver (keys 1–4); render queue, model status, undo/redo,
-timeline toggle (T), assistant toggle (A). Body: stage workspace, the timeline
-under it (resizable, collapsible), the assistant on the right (resizable,
-collapsible). Space plays/pauses from anywhere outside text fields.
+timeline toggle (T, on Edit), assistant toggle (A). Body: stage workspace, on
+Edit the timeline under it (resizable, collapsible), the assistant on the right
+(resizable, collapsible). Each stage has one job: Story is the storyboard, Sound
+the soundtrack, Edit the cut, Deliver the export. Space plays/pauses from anywhere outside text fields.
 
 ## Story
 
@@ -136,7 +138,7 @@ Header: "Assistant", model name (muted), a menu (Clear conversation). Body:
 - **Kickoff**: after "Draft the film" on Home, the idea is sent automatically as
   the first message once the project is open.
 
-## Timeline (always at the bottom)
+## Timeline (at the bottom of Edit)
 
 A ruler and three tracks with a shared time scale; fits the whole film by
 default, zoomable (slider and ⌘-scroll), horizontal scroll when zoomed.

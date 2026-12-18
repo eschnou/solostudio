@@ -40,8 +40,8 @@ function useShortcuts(stage: Stage) {
         navigate.stage(STAGES[Number(e.key) - 1].id);
       } else if (e.key.toLowerCase() === "a") {
         useUi.getState().toggleChat();
-      } else if (e.key.toLowerCase() === "t") {
-        useUi.getState().toggleTimeline();
+      } else if (e.key.toLowerCase() === "t" && stage === "edit") {
+        useUi.getState().toggleTimeline(); // the timeline belongs to Edit
       }
     };
     window.addEventListener("keydown", onKey);
@@ -95,7 +95,8 @@ export function Studio({ projectId, stage }: { projectId: string; stage: Stage }
               {stage === "edit" && <EditStage />}
               {stage === "deliver" && <DeliverStage />}
             </main>
-            {timelineOpen && (
+            {/* Story writes, Sound scores, Deliver ships: the cut is made in Edit only. */}
+            {stage === "edit" && timelineOpen && (
               <>
                 <ResizeHandle axis="y" size={timelineHeight} onResize={setTimelineHeight} />
                 <section className="studio__timeline" style={{ height: timelineHeight }} aria-label="Timeline">
