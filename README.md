@@ -2,7 +2,7 @@
 
 Make a short film on your own Mac. Write an idea, shape the storyboard with a
 local assistant, then generate the stills, the music and the video with local
-models and cut them on a timeline that plays from the first minute.
+models, arrange on a timeline, produce your final HD video.
 
 Everything runs on your machine. Nothing is sent anywhere.
 
@@ -15,7 +15,7 @@ idea ─▶ storyboard ─▶ look & cast ─▶ stills ─▶ soundtrack ─▶
 
 ## Status
 
-Early, and built and tested on one machine: a MacBook Pro M5 Pro with 48 GB.
+Early release. Built and tested on one machine: a MacBook Pro M5 Pro with 48 GB.
 It makes 15 to 60 second films end to end. Expect rough edges:
 
 - The camera is locked in every shot for now; all movement comes from the subjects.
