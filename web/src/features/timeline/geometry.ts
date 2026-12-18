@@ -99,6 +99,19 @@ export function snapCut(
   return { dur: Math.round(dur * 1000) / 1000, snapped };
 }
 
+/**
+ * Rolling a cut: the shot before it takes `dur`, the shot after it what is left of
+ * their combined length. Both stay within 1–10 s, so the cut stops where either
+ * would leave that range. `snapped` is dropped when the limit moved the cut.
+ */
+export function rollCut(dur: number, snapped: boolean, total: number): { dur: number; next: number; snapped: boolean } {
+  const lo = Math.max(MIN_SHOT, total - MAX_SHOT);
+  const hi = Math.min(MAX_SHOT, total - MIN_SHOT);
+  if (hi < lo) return { dur: total / 2, next: total / 2, snapped: false }; // cannot happen with shots of 1–10 s
+  const d = Math.round(Math.min(hi, Math.max(lo, dur)) * 1000) / 1000;
+  return { dur: d, next: Math.round((total - d) * 1000) / 1000, snapped: snapped && Math.abs(d - dur) < 1e-6 };
+}
+
 /** Absolute start of a title given shot starts (live layout). */
 export function titleStartIn(title: Title, starts: Map<string, number>): number {
   if (title.shot) {

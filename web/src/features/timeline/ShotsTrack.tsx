@@ -9,7 +9,7 @@ import { jobFor, useJobs } from "@/state/jobs";
 import { usePlayback } from "@/state/playback";
 import { useProject } from "@/state/project";
 import { useUi } from "@/state/ui";
-import { beatGrid, PAD_L, type Placed, snapCut } from "./geometry";
+import { beatGrid, PAD_L, type Placed, rollCut, snapCut } from "./geometry";
 import { useTimelinePrefs } from "./store";
 import type { Drag } from "./Timeline";
 import { useViewport } from "./viewport";
@@ -21,12 +21,18 @@ interface Props {
   setDrag: Dispatch<SetStateAction<Drag | null>>;
 }
 
-/** Shot blocks: click to select, drag to reorder, drag the right edge to retime. */
+/**
+ * Shot blocks: click to select, drag to reorder, drag a cut (either side of it) to
+ * retime. A cut rolls (its two shots trade length, nothing else moves) or ripples
+ * (the shot before it changes length, everything after moves) by the timeline's
+ * trim mode; Shift gives the other one for that drag.
+ */
 export function ShotsTrack({ view, placed, drag, setDrag }: Props) {
   const vp = useViewport();
   const selected = useUi((s) => s.selectedShotId);
   const op = useProject((s) => s.op);
   const snap = useTimelinePrefs((s) => s.snap);
+  const trim = useTimelinePrefs((s) => s.trim);
   const shots = view.film.storyboard.shots;
   const byId = new Map(shots.map((s) => [s.id, s]));
   const indexOf = new Map(shots.map((s, i) => [s.id, i]));
@@ -53,14 +59,22 @@ export function ShotsTrack({ view, placed, drag, setDrag }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [drag]);
 
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>, shot: Shot, p: Placed) => {
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>, pressed: Shot, pressedAt: Placed) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     const el = e.currentTarget;
     el.setPointerCapture(e.pointerId);
     const x0 = e.clientX;
-    const retime = !!(e.target as HTMLElement).closest(".tl-shot__handle");
+    const handle = (e.target as HTMLElement).closest(".tl-shot__handle");
+    const retime = !!handle;
+    // A cut belongs to the shot before it: the left edge of a block is the right
+    // edge of the previous one.
+    const i0 = indexOf.get(pressed.id) ?? 0;
+    const fromLeft = !!handle?.classList.contains("tl-shot__handle--left") && i0 > 0;
+    const shot = fromLeft ? shots[i0 - 1] : pressed;
+    const p = fromLeft ? (placed.find((x) => x.id === shot.id) ?? pressedAt) : pressedAt;
+    const next = retime ? (shots[(indexOf.get(shot.id) ?? 0) + 1] ?? null) : null;
     const grabT = vp.timeAt(e.clientX) - p.start;
     let mode: "pending" | "retime" | "move" = retime ? "retime" : "pending";
     let current: Drag | null = null;
@@ -72,8 +86,15 @@ export function ShotsTrack({ view, placed, drag, setDrag }: Props) {
       if (mode === "retime") {
         const grid = snap !== "off" ? beatGrid(tl, snap) : null;
         const cut = p.start + shot.duration_s + (ev.clientX - x0) / vp.pps;
-        const { dur, snapped } = snapCut(p.start, cut, grid, tl.fps, ev.altKey);
-        current = { kind: "retime", id: shot.id, dur, snapped };
+        const free = snapCut(p.start, cut, grid, tl.fps, ev.altKey);
+        // The last cut has no shot after it to trade with: it always ripples.
+        const roll = !!next && (trim === "roll") !== ev.shiftKey;
+        if (roll && next) {
+          const r = rollCut(free.dur, free.snapped, shot.duration_s + next.duration_s);
+          current = { kind: "retime", id: shot.id, dur: r.dur, snapped: r.snapped, next: { id: next.id, dur: r.next } };
+        } else {
+          current = { kind: "retime", id: shot.id, dur: free.dur, snapped: free.snapped, next: null };
+        }
       } else if (mode === "move") {
         // Insert where the dragged block's centre falls among the others.
         const t = vp.timeAt(ev.clientX) - grabT;
@@ -92,7 +113,7 @@ export function ShotsTrack({ view, placed, drag, setDrag }: Props) {
       if (current) setDrag(current);
     };
     if (retime) {
-      current = { kind: "retime", id: shot.id, dur: shot.duration_s, snapped: false };
+      current = { kind: "retime", id: shot.id, dur: shot.duration_s, snapped: false, next: null };
       setDrag(current);
     }
 
@@ -108,7 +129,7 @@ export function ShotsTrack({ view, placed, drag, setDrag }: Props) {
           useUi.getState().selectShot(shot.id);
           usePlayback.getState().seek(p.start);
         } else if (d?.kind === "retime" && Math.abs(d.dur - shot.duration_s) > 1e-4) {
-          await op("set_durations", { durations: { [shot.id]: d.dur } });
+          await op("set_durations", { durations: d.next ? { [shot.id]: d.dur, [d.next.id]: d.next.dur } : { [shot.id]: d.dur } });
         } else if (d?.kind === "move" && d.index !== indexOf.get(shot.id)) {
           await op("move_shot", { id: shot.id, after: d.index === 0 ? null : others[d.index - 1].id });
           useUi.getState().selectShot(shot.id);
@@ -164,6 +185,8 @@ export function ShotsTrack({ view, placed, drag, setDrag }: Props) {
               selected={selected === p.id}
               dragged={isDragged}
               retiming={retiming?.id === p.id ? retiming : null}
+              rolled={retiming?.next?.id === p.id ? retiming.next.dur : null}
+              first={(indexOf.get(p.id) ?? 0) === 0}
               onPointerDown={(e) => onPointerDown(e, shot, p)}
             />
           );
@@ -226,6 +249,8 @@ const ShotBlock = memo(function ShotBlock({
   selected,
   dragged,
   retiming,
+  rolled,
+  first,
   onPointerDown,
 }: {
   shot: Shot;
@@ -245,6 +270,9 @@ const ShotBlock = memo(function ShotBlock({
   selected: boolean;
   dragged: boolean;
   retiming: { dur: number; snapped: boolean } | null;
+  /** New length while the cut before this shot is being rolled. */
+  rolled: number | null;
+  first: boolean;
   onPointerDown: (e: React.PointerEvent<HTMLDivElement>) => void;
 }) {
   const job = useJobs((s) => jobFor(s.jobs, projectId, "clip", shot.id) ?? jobFor(s.jobs, projectId, "still", shot.id));
@@ -257,6 +285,7 @@ const ShotBlock = memo(function ShotBlock({
         selected && "tl-shot--selected",
         dragged && "tl-shot--dragged",
         retiming && "tl-shot--retiming",
+        rolled != null && "tl-shot--rolled",
         (strip ? clipStale : status?.still.state === "stale") && "tl-shot--stale",
         !stillUrl && "tl-shot--empty",
         strip && "tl-shot--clip",
@@ -286,7 +315,20 @@ const ShotBlock = memo(function ShotBlock({
           <div style={{ width: `${Math.round((job.status === "running" ? job.progress : 0) * 100)}%` }} />
         </div>
       )}
-      <div className="tl-shot__handle" title="Drag to change the length (Alt: no snapping)" />
+      {!first && <div className="tl-shot__handle tl-shot__handle--left" title="Drag the cut (Shift: roll / ripple, Alt: no snapping)" />}
+      <div className="tl-shot__handle" title="Drag the cut (Shift: roll / ripple, Alt: no snapping)" />
+      {rolled != null && (
+        <div className="tl-shot__readout tl-shot__readout--left mono">
+          {seconds(rolled)}
+          {Math.abs(rolled - shot.duration_s) > 1e-4 && (
+            <span className="faint">
+              {" "}
+              {rolled > shot.duration_s ? "+" : "−"}
+              {seconds(Math.abs(rolled - shot.duration_s))}
+            </span>
+          )}
+        </div>
+      )}
       {retiming && (
         <div className="tl-shot__readout mono" data-snapped={retiming.snapped}>
           {seconds(retiming.dur)}

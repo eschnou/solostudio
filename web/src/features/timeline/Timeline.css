@@ -373,6 +373,27 @@
   cursor: ew-resize;
   z-index: 2;
 }
+.tl-shot__handle--left {
+  right: auto;
+  left: 0;
+}
+.tl-shot__handle--left::after {
+  right: auto;
+  left: 3px;
+}
+.tl-shot--rolled .tl-shot__handle--left::after {
+  opacity: 1;
+  background: var(--accent);
+}
+.tl-shot--rolled::after {
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    inset 0 0 0 1px var(--accent-line);
+}
+.tl-shot__readout--left {
+  right: auto;
+  left: 12px;
+}
 .tl-shot__handle::after {
   content: "";
   position: absolute;

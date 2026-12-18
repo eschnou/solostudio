@@ -1,4 +1,4 @@
-import { Film, Magnet, Maximize, Music, Pause, Play, Type, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowRightToLine, Film, FoldHorizontal, Magnet, Maximize, Music, Pause, Play, Type, ZoomIn, ZoomOut } from "lucide-react";
 import { type CSSProperties, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ProjectView } from "@/api/types";
 import { getPlayer } from "@/features/player/engine";
@@ -19,7 +19,7 @@ import "./Timeline.css";
 
 /** A drag in progress: the film as it would be if released now. */
 export type Drag =
-  | { kind: "retime"; id: string; dur: number; snapped: boolean }
+  | { kind: "retime"; id: string; dur: number; snapped: boolean; next: { id: string; dur: number } | null }
   | { kind: "move"; id: string; index: number; x: number }
   | { kind: "title"; id: string; start: number; dur: number; guide: number | null };
 
@@ -61,7 +61,11 @@ function TimelineView({ view }: { view: ProjectView }) {
       order = order.filter((id) => id !== drag.id);
       order.splice(drag.index, 0, drag.id);
     }
-    return layout(order, (id) => (drag?.kind === "retime" && drag.id === id ? drag.dur : (durs.get(id) ?? 1)));
+    return layout(order, (id) => {
+      if (drag?.kind === "retime" && drag.id === id) return drag.dur;
+      if (drag?.kind === "retime" && drag.next?.id === id) return drag.next.dur; // a rolled cut
+      return durs.get(id) ?? 1;
+    });
   }, [shots, drag]);
 
   // ── scroll (imperative) ───────────────────────────────────────────
@@ -254,6 +258,8 @@ function TimelineBar({
   const playing = usePlayback((s) => s.playing);
   const snap = useTimelinePrefs((s) => s.snap);
   const setSnap = useTimelinePrefs((s) => s.setSnap);
+  const trim = useTimelinePrefs((s) => s.trim);
+  const setTrim = useTimelinePrefs((s) => s.setTrim);
   const tcRef = useRef<HTMLSpanElement>(null);
   const last = useRef("");
   useLiveTime((t) => {
@@ -325,6 +331,20 @@ function TimelineBar({
           </button>
         )}
       </Menu>
+      <button
+        type="button"
+        className="tl-bar__snap"
+        data-on={trim === "ripple"}
+        title={
+          trim === "roll"
+            ? "Roll: dragging a cut moves only that cut, and the film keeps its length. Click for ripple; hold Shift while dragging for one ripple."
+            : "Ripple: dragging a cut changes that shot's length and moves everything after it. Click for roll; hold Shift while dragging for one roll."
+        }
+        onClick={() => setTrim(trim === "roll" ? "ripple" : "roll")}
+      >
+        {trim === "roll" ? <FoldHorizontal /> : <ArrowRightToLine />}
+        {trim === "roll" ? "Roll" : "Ripple"}
+      </button>
       <span className="tl-bar__sep" />
       <IconButton label="Zoom out" size="sm" disabled={!zoomed} onClick={() => onZoom(pps / 1.6)}>
         <ZoomOut />
