@@ -62,6 +62,10 @@ updating every consumer (including `web/src/api/types.ts`).
   render that does not fit fails with an explanation instead of starting.
   Measured footprints of the image tool: 8.2 GB at 768×432, 13.0 GB at
   1280×720, 11.0 GB at 768×432 with two 512×512 references.
+  Of the video tool at 1024×576 (q8): 14.5 GB for 73 frames, 15.0 for 121, 14.4
+  for 177: past a small clip the peak is the model, not the length. Every real
+  render appends what it took, next to its estimate, to
+  `~/.solostudio/logs/memory.jsonl`; correct the estimates from that file.
 - Only one model server is ever started: a launch is recorded in
   `~/.solostudio/llm-server.pid`, and while that server is loading, any process
   of the app waits for it instead of starting another (two copies of the model

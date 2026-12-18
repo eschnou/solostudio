@@ -374,6 +374,12 @@ def test_memory_guard_refuses_a_render_that_does_not_fit(tmp_path: Path) -> None
     why = memory.refusal(free, memory.clip_need_gb(draft_7s), "this clip")
     assert "needs about 16 GB and 6 GB is free" in why
     assert memory.refusal(33.0, memory.clip_need_gb(final_5s), "this clip") is None
+    # A long shot at the high tier: measured flat past 5 s (14.5 GB at 73 frames, 15.0 at 121),
+    # so it must fit in the 29 GB a 48 GB Mac has once the language model is stopped.
+    high_7s = final_5s.model_copy(update={"width": 1024, "height": 576, "frames": 177})
+    high_10s = high_7s.model_copy(update={"frames": 241})
+    assert 19 < memory.clip_need_gb(high_7s) < 23 and memory.clip_need_gb(high_10s) < 25
+    assert memory.refusal(29.0, memory.clip_need_gb(high_10s), "this clip") is None
     assert memory.refusal(None, 20, "this clip") is None  # cannot tell: do not block
 
 
@@ -494,3 +500,24 @@ def test_still_memory_estimate_matches_what_was_measured(tmp_path: Path) -> None
     assert memory.still_need_gb(req(768, 432, refs)) == pytest.approx(11.0, abs=0.4)
     # A reference that cannot be read counts as a full-size one, never as nothing.
     assert memory.still_need_gb(req(768, 432, [tmp_path / "gone.png"])) > memory.still_need_gb(req(768, 432, []))
+
+
+async def test_what_a_render_really_took_is_recorded_next_to_the_estimate(monkeypatch, tmp_path: Path) -> None:
+    import asyncio
+    import json
+
+    from solostudio.engine import memory
+
+    free = iter([30.0, 22.0, 11.5, 29.0])
+    monkeypatch.setattr(memory, "available_gb", lambda: next(free, 29.0))
+    monkeypatch.setattr(memory, "MEASURED_LOG", tmp_path / "memory.jsonl")
+    real_sleep = asyncio.sleep
+
+    async def quick(_seconds: float) -> None:
+        await real_sleep(0.01)
+
+    monkeypatch.setattr(memory.asyncio, "sleep", quick)
+    async with memory.measured("clip", 35.9, width=1024, height=576, frames=177):
+        await real_sleep(0.08)
+    row = json.loads((tmp_path / "memory.jsonl").read_text())
+    assert row["took_gb"] == 18.5 and row["estimated_gb"] == 35.9 and row["frames"] == 177

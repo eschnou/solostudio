@@ -90,12 +90,16 @@ class RealEngine:
         await memory.ensure_room(need_gb, what, s.memory_guard)
 
     async def still(self, req: StillRequest, output: Path, progress: Progress) -> StillResult:
-        await self._make_room(memory.still_need_gb(req), "this still")
-        return await mflux.generate(self.settings.image, req, output, progress)
+        need = memory.still_need_gb(req)
+        await self._make_room(need, "this still")
+        async with memory.measured("still", need, width=req.width, height=req.height, refs=len(req.ref_paths)):
+            return await mflux.generate(self.settings.image, req, output, progress)
 
     async def clip(self, req: ClipRequest, output: Path, progress: Progress) -> ClipResult:
-        await self._make_room(memory.clip_need_gb(req), "this clip")
-        return await ltx.generate(self.settings.video, req, output, progress)
+        need = memory.clip_need_gb(req)
+        await self._make_room(need, "this clip")
+        async with memory.measured("clip", need, width=req.width, height=req.height, frames=req.frames, model=req.model):
+            return await ltx.generate(self.settings.video, req, output, progress)
 
     async def music(self, req: MusicRequest, output: Path, progress: Progress) -> MusicResult:
         await self._make_room(memory.MUSIC_NEED_GB, "the soundtrack")
